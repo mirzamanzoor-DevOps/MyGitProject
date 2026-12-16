@@ -4,10 +4,6 @@ This is how i learn Git in first class.
 -------------------------------------------------------------------------------------------------------
 
 
-C:\Users\HP>Create folder D:\GitDemoNew
-'Create' is not recognized as an internal or external command,
-operable program or batch file.
-
 C:\Users\HP>git --version
 git version 2.56.1.windows.2
 
@@ -27,9 +23,6 @@ D:\gitdemo>dir
 
 D:\gitdemo>git init
 Initialized empty Git repository in D:/gitdemo/.git/
-
-D:\gitdemo>git init
-Reinitialized existing Git repository in D:/gitdemo/.git/
 
 D:\gitdemo>git config user.name "Rajini"
 
