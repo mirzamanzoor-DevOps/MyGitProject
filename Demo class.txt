@@ -1,7 +1,7 @@
 Hello Everyone...
 This is how i learn to Git in first class.
 
-________________________________________________________________
+-------------------------------------------------------------------------------------------------------
 
 
 C:\Users\HP>Create folder D:\GitDemoNew
@@ -67,6 +67,28 @@ remote:      https://github.com/mirzamanzoor-DevOps/MyGitProject/pull/new/rajini
 remote:
 To https://github.com/mirzamanzoor-DevOps/MyGitProject
  * [new branch]      rajini_branch -> rajini_branch
+branch 'rajini_branch' set up to track 'origin/rajini_branch'.
+
+
+-------------------------------------------------------------------------------------------------------
+I have Updated the existing text file ,and added, commited it to local machine and pushed it to cloud.
+-------------------------------------------------------------------------------------------------------
+
+D:\gitdemo>git add .
+
+D:\gitdemo>git commit -m "Initial Commit"
+[rajini_branch b264d18] Initial Commit
+ 1 file changed, 72 insertions(+), 1 deletion(-)
+
+D:\gitdemo>git push -u origin rajini_branch
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 1.08 KiB | 367.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To https://github.com/mirzamanzoor-DevOps/MyGitProject
+   6cf5279..b264d18  rajini_branch -> rajini_branch
 branch 'rajini_branch' set up to track 'origin/rajini_branch'.
 
 D:\gitdemo>
