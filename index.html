@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosmic Dreams</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: 'Trebuchet MS', sans-serif;
+  background: radial-gradient(circle, #25205a, #100d28 60%, #050510);
+  color: white;
+  transition: background 1s;
+}
+
+body.day {
+  background: linear-gradient(135deg, #f6a6c9, #a4c9ff, #f9dfac);
+  color: #252044;
+}
+
+/* STARS BACKGROUND */
+
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: .2;
+    transform: scale(.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.7);
+  }
+}
+
+/* MAIN CONTAINER */
+
+.container {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 25px;
+}
+
+/* HEADING */
+
+h1 {
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  letter-spacing: 5px;
+  background: linear-gradient(90deg, #ff9de2, #bba8ff, #7cecff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: glow 3s infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    filter: drop-shadow(0 0 5px #b98cff);
+  }
+  to {
+    filter: drop-shadow(0 0 25px #ff9de2);
+  }
+}
+
+.subtitle {
+  margin: 15px 0 40px;
+  opacity: .8;
+  letter-spacing: 3px;
+}
+
+/* PLANET */
+
+.planet {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff8bc9, #8a62dd, #28205d);
+  box-shadow: 0 0 50px #a56cff,
+              inset -20px -15px 35px #171038;
+  position: relative;
+  animation: float 4s ease-in-out infinite;
+}
+
+.planet::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 55px;
+  border: 7px solid #ffb5ed;
+  border-radius: 50%;
+  top: 50px;
+  left: -40px;
+  transform: rotate(-20deg);
+  opacity: .7;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-25px);
+  }
+}
+
+/* BUTTONS */
+
+button {
+  padding: 13px 25px;
+  border: 1px solid #ffffff65;
+  border-radius: 30px;
+  color: white;
+  background: #ffffff15;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  margin: 8px;
+  font-size: 14px;
+  transition: .3s;
+}
+
+body.day button {
+  color: #252044;
+}
+
+button:hover {
+  background: #c78cff;
+  color: #160c35;
+  transform: translateY(-4px);
+  box-shadow: 0 5px 25px #b78aff80;
+}
+
+.message {
+  margin-top: 30px;
+  min-height: 30px;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+/* SHOOTING STAR */
+
+.shooting-star {
+  position: fixed;
+  width: 180px;
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #fff, #9eeaff);
+  box-shadow: 0 0 15px #8be9ff,
+              0 0 30px #8be9ff;
+  z-index: 100;
+  pointer-events: none;
+  transform: rotate(-35deg);
+  animation: shoot 1.5s ease-out forwards;
+}
+
+.shooting-star::after {
+  content: "✦";
+  position: absolute;
+  right: -8px;
+  top: -13px;
+  color: white;
+  font-size: 25px;
+  text-shadow: 0 0 15px #8be9ff;
+}
+
+/* OPPOSITE DIRECTION: BOTTOM LEFT TO TOP RIGHT */
+
+@keyframes shoot {
+  0% {
+    transform: translate(0, 0) rotate(-35deg);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(650px, -500px) rotate(-35deg);
+    opacity: 0;
+  }
+}
+
+/* FOOTER */
+
+footer {
+  position: fixed;
+  bottom: 15px;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  opacity: .6;
+  letter-spacing: 2px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="stars" id="stars"></div>
+
+<main class="container">
+
+  <h1>COSMIC DREAMS</h1>
+
+  <p class="subtitle">
+    EXPLORE YOUR LITTLE UNIVERSE
+  </p>
+
+  <div class="planet"></div>
+
+  <p class="message" id="message">
+    ✨ Click Create Magic and make a wish ✨
+  </p>
+
+  <div style="margin-top:25px">
+
+    <button onclick="changeTheme()">
+      ☀️ Day / Night
+    </button>
+
+    <button onclick="changeColor()">
+      🎨 Change Universe
+    </button>
+
+    <button onclick="magic()">
+      🌠 Create Magic
+    </button>
+
+  </div>
+
+</main>
+
+<footer>
+  MADE OF STARDUST & IMAGINATION
+</footer>
+
+<script>
+
+// CREATE BACKGROUND STARS
+
+const starContainer = document.getElementById("stars");
+
+for (let i = 0; i < 120; i++) {
+
+  const star = document.createElement("div");
+
+  star.className = "star";
+
+  star.style.left = Math.random() * 100 + "%";
+  star.style.top = Math.random() * 100 + "%";
+  star.style.animationDelay = Math.random() * 3 + "s";
+
+  starContainer.appendChild(star);
+}
+
+
+// SHOOTING STAR MAGIC
+
+function magic() {
+
+  const message = document.getElementById("message");
+
+  message.textContent =
+    "🌠 Make a wish! A shooting star is passing by...";
+
+  const star = document.createElement("div");
+
+  star.className = "shooting-star";
+
+  // Start at bottom-left
+
+  star.style.left = (Math.random() * 40) + "%";
+  star.style.top = (60 + Math.random() * 40) + "%";
+
+  document.body.appendChild(star);
+
+  setTimeout(() => {
+    star.remove();
+  }, 1600);
+
+  setTimeout(() => {
+    message.textContent =
+      "✨ Your wish is somewhere in the universe!";
+  }, 1700);
+
+}
+
+
+// DAY AND NIGHT MODE
+
+function changeTheme() {
+
+  document.body.classList.toggle("day");
+
+}
+
+
+// CHANGE PLANET COLORS
+
+const colors = [
+
+  ["#ff8bc9", "#8a62dd", "#28205d"],
+
+  ["#67e8f9", "#2563eb", "#172554"],
+
+  ["#facc15", "#f97316", "#7c2d12"],
+
+  ["#86efac", "#059669", "#064e3b"],
+
+  ["#f0abfc", "#a855f7", "#581c87"]
+
+];
+
+function changeColor() {
+
+  const c = colors[Math.floor(Math.random() * colors.length)];
+
+  const planet = document.querySelector(".planet");
+
+  planet.style.background =
+    `linear-gradient(135deg, ${c[0]}, ${c[1]}, ${c[2]})`;
+
+  planet.style.boxShadow =
+    `0 0 55px ${c[1]}, inset -20px -15px 35px ${c[2]}`;
+
+}
+
+</script>
+
+</body>
+</html>
