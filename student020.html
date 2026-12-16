@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chandu T R | Personal Profile</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg,
+                #020617, #172554, #312e81, #0f172a);
+            background-size: 400% 400%;
+            animation: gradient 10s ease infinite;
+            color: white;
+            padding: 25px;
+        }
+
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .card {
+            width: 420px;
+            max-width: 100%;
+            padding: 35px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            text-align: center;
+            animation: appear 1s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profile-image {
+            width: 145px;
+            height: 145px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #22d3ee;
+            box-shadow: 0 0 30px rgba(34,211,238,0.5);
+            margin-bottom: 20px;
+            transition: 0.4s;
+        }
+
+        .profile-image:hover {
+            transform: scale(1.08);
+        }
+
+        h1 {
+            font-size: 32px;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #67e8f9;
+            font-size: 14px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        .status {
+            display: inline-block;
+            color: #86efac;
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.3);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 12px;
+            margin-bottom: 25px;
+        }
+
+        .details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: 0.3s;
+        }
+
+        .info:hover {
+            transform: translateX(5px);
+            background: rgba(34,211,238,0.1);
+            border-color: #22d3ee;
+        }
+
+        .icon {
+            font-size: 24px;
+            background: rgba(34,211,238,0.1);
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+        }
+
+        .label {
+            color: #94a3b8;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .value {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            color: #94a3b8;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        .quote {
+            color: #67e8f9;
+            font-size: 13px;
+            font-style: italic;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <img src="photo.jpeg"
+             alt="Chandu T R"
+             class="profile-image">
+
+        <h1>CHANDU T R</h1>
+
+        <p class="subtitle">Aspiring AI Engineer</p>
+
+        <div class="status">
+            ● Open to Opportunities
+        </div>
+
+        <div class="details">
+
+            <div class="info">
+                <div class="icon">👤</div>
+                <div>
+                    <div class="label">Full Name</div>
+                    <div class="value">Chandu T R</div>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="icon">🎂</div>
+                <div>
+                    <div class="label">Age</div>
+                    <div class="value">24 Years</div>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="icon">♂️</div>
+                <div>
+                    <div class="label">Gender</div>
+                    <div class="value">Male</div>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="icon">🎓</div>
+                <div>
+                    <div class="label">Qualification</div>
+                    <div class="value">M.Tech in AI</div>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="icon">💼</div>
+                <div>
+                    <div class="label">Experience</div>
+                    <div class="value">Fresher</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            LEARN • CREATE • INNOVATE
+        </div>
+
+        <p class="quote">
+            "Engineering Intelligence. Building the Future."
+        </p>
+
+    </div>
+
+</body>
+</html>
