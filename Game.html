@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>Fruit Memory Match Game</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e8eaf6, #d1c4e9);
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            color: #283593;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            background: white;
+            padding: 24px 18px;
+            border-radius: 22px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            font-size: clamp(23px, 6vw, 30px);
+            margin: 0 0 12px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .score {
+            display: flex;
+            justify-content: space-around;
+            gap: 8px;
+            background: #e8eaf6;
+            border-radius: 12px;
+            padding: 12px 6px;
+            margin-bottom: 18px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #283593;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            width: 100%;
+            margin: 0 auto 20px;
+        }
+
+        .card {
+            aspect-ratio: 1 / 1.08;
+            min-width: 0;
+            border: none;
+            border-radius: 13px;
+            background: #3949ab;
+            color: white;
+            font-size: clamp(28px, 9vw, 42px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 7px rgba(0,0,0,0.12);
+            transition: background 0.2s, transform 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card:active {
+            transform: scale(0.95);
+        }
+
+        .card.revealed {
+            background: #fff3e0;
+            border: 2px solid #ffb74d;
+        }
+
+        .card.matched {
+            background: #c8e6c9;
+            border: 2px solid #4caf50;
+            cursor: default;
+        }
+
+        .card:disabled {
+            opacity: 1;
+        }
+
+        .restart {
+            background: #283593;
+            color: white;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .restart:active {
+            background: #1a237e;
+        }
+
+        .message {
+            min-height: 28px;
+            margin: 14px 0 5px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .limit {
+            font-size: 13px;
+            color: #777;
+            margin: 0 0 15px;
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding: 18px 12px;
+            }
+
+            .game-board {
+                gap: 7px;
+            }
+
+            .score {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>🍉 Fruit Memory Match</h1>
+
+        <p class="subtitle">
+            Find all matching fruit pairs!
+        </p>
+
+        <div class="score">
+            <span>Moves: <span id="moves">0</span></span>
+            <span>Matches: <span id="matches">0</span>/4</span>
+        </div>
+
+        <p class="limit">Maximum moves: 12</p>
+
+        <div class="game-board" id="gameBoard"></div>
+
+        <div class="message" id="message">
+            Good luck! 🎮
+        </div>
+
+        <button class="restart" onclick="restartGame()">
+            🔄 Restart Game
+        </button>
+
+    </div>
+
+    <script>
+
+        const fruits = [
+            "🍎", "🍌", "🍇", "🍊",
+            "🍎", "🍌", "🍇", "🍊"
+        ];
+
+        const MAX_MOVES = 12;
+
+        let firstCard = null;
+        let secondCard = null;
+
+        let moves = 0;
+        let matches = 0;
+
+        let lockBoard = false;
+        let gameOver = false;
+
+        // Sound effects
+        function playSound(frequency, duration = 150) {
+            try {
+                const audio = new (window.AudioContext ||
+                    window.webkitAudioContext)();
+
+                const oscillator = audio.createOscillator();
+                const gain = audio.createGain();
+
+                oscillator.connect(gain);
+                gain.connect(audio.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = "sine";
+
+                gain.gain.setValueAtTime(0.15, audio.currentTime);
+                gain.gain.exponentialRampToValueAtTime(
+                    0.001,
+                    audio.currentTime + duration / 1000
+                );
+
+                oscillator.start();
+                oscillator.stop(
+                    audio.currentTime + duration / 1000
+                );
+
+                oscillator.onended = () => audio.close();
+
+            } catch (error) {
+                console.log("Sound unavailable");
+            }
+        }
+
+        // Shuffle cards
+        function shuffle(array) {
+            const shuffled = [...array];
+
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+
+                [shuffled[i], shuffled[j]] =
+                    [shuffled[j], shuffled[i]];
+            }
+
+            return shuffled;
+        }
+
+        // Create game board
+        function createBoard() {
+
+            const board = document.getElementById("gameBoard");
+
+            board.innerHTML = "";
+
+            const shuffled = shuffle(fruits);
+
+            shuffled.forEach((fruit) => {
+
+                const card = document.createElement("button");
+
+                card.type = "button";
+                card.className = "card";
+                card.textContent = "?";
+                card.dataset.value = fruit;
+                card.setAttribute("aria-label", "Hidden fruit");
+
+                card.addEventListener("click", flipCard);
+
+                board.appendChild(card);
+
+            });
+        }
+
+        // Flip card
+        function flipCard() {
+
+            if (
+                lockBoard ||
+                gameOver ||
+                this.classList.contains("matched") ||
+                this === firstCard
+            ) {
+                return;
+            }
+
+            this.textContent = this.dataset.value;
+            this.classList.add("revealed");
+            this.setAttribute("aria-label", this.dataset.value);
+
+            if (firstCard === null) {
+
+                firstCard = this;
+                return;
+
+            }
+
+            secondCard = this;
+
+            moves++;
+
+            document.getElementById("moves").textContent = moves;
+
+            checkMatch();
+        }
+
+        // Check matching fruits
+        function checkMatch() {
+
+            if (
+                firstCard.dataset.value ===
+                secondCard.dataset.value
+            ) {
+
+                firstCard.classList.remove("revealed");
+                secondCard.classList.remove("revealed");
+
+                firstCard.classList.add("matched");
+                secondCard.classList.add("matched");
+
+                firstCard.disabled = true;
+                secondCard.disabled = true;
+
+                matches++;
+
+                document.getElementById("matches").textContent = matches;
+
+                playSound(650);
+
+                document.getElementById("message").textContent =
+                    "🎉 Great! It's a match!";
+
+                resetCards();
+
+                if (matches === 4) {
+
+                    gameOver = true;
+
+                    document.getElementById("message").textContent =
+                        "🏆 Congratulations! You Won!";
+
+                    playSound(850, 300);
+
+                } else if (moves === MAX_MOVES) {
+
+                    endGame();
+
+                }
+
+            } else {
+
+                lockBoard = true;
+
+                document.getElementById("message").textContent =
+                    "❌ Not a match! Try again.";
+
+                playSound(220);
+
+                setTimeout(() => {
+
+                    firstCard.textContent = "?";
+                    secondCard.textContent = "?";
+
+                    firstCard.classList.remove("revealed");
+                    secondCard.classList.remove("revealed");
+
+                    firstCard.setAttribute("aria-label", "Hidden fruit");
+                    secondCard.setAttribute("aria-label", "Hidden fruit");
+
+                    resetCards();
+
+                    if (moves === MAX_MOVES) {
+                        endGame();
+                    }
+
+                }, 900);
+
+            }
+        }
+
+        // Reset selected cards
+        function resetCards() {
+
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+
+        }
+
+        // Game over
+        function endGame() {
+
+            gameOver = true;
+            lockBoard = true;
+
+            document.getElementById("message").textContent =
+                "😢 Game Over! Press Restart to try again.";
+
+        }
+
+        // Restart game
+        function restartGame() {
+
+            moves = 0;
+            matches = 0;
+
+            firstCard = null;
+            secondCard = null;
+
+            lockBoard = false;
+            gameOver = false;
+
+            document.getElementById("moves").textContent = "0";
+            document.getElementById("matches").textContent = "0";
+
+            document.getElementById("message").textContent =
+                "Good luck! 🎮";
+
+            createBoard();
+        }
+
+        // Start game
+        createBoard();
+
+    </script>
+
+</body>
+</html>
