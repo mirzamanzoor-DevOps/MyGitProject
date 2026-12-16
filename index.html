@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b2d" />
+  <title>RoadSense | Road Damage Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="RoadSense home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Road<span class="brand-accent">Sense</span></span>
+      </a>
+      <div class="topbar-note"><span class="status-dot"></span> AI road inspection demo</div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> ROAD CONDITION ANALYSIS</p>
+          <h1>Spot road damage.<br /><span>Make roads safer.</span></h1>
+          <p class="hero-description">Upload a road image and let your Custom Vision model classify its condition in seconds.</p>
+          <div class="hero-points">
+            <span><span class="tick">✓</span> Image-based prediction</span>
+            <span><span class="tick">✓</span> Confidence breakdown</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div>
+          <div class="road-card">
+            <div class="road-card-top"><span>ROAD SCAN</span><span class="scan-live"><i></i> READY</span></div>
+            <div class="road-visual">
+              <div class="road-edge edge-left"></div><div class="road-edge edge-right"></div>
+              <div class="road-dash dash-one"></div><div class="road-dash dash-two"></div><div class="road-dash dash-three"></div>
+              <div class="crack crack-one"></div><div class="crack crack-two"></div>
+              <div class="scan-corner corner-a"></div><div class="scan-corner corner-b"></div>
+              <div class="scan-corner corner-c"></div><div class="scan-corner corner-d"></div>
+            </div>
+            <div class="road-card-bottom"><span>VISION MODEL</span><strong>ONLINE</strong></div>
+          </div>
+          <div class="floating-chip chip-top"><span class="chip-icon">⌁</span> Image analysis</div>
+          <div class="floating-chip chip-bottom"><span class="chip-check">✓</span> Prediction ready</div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Road image classifier">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow dark-eyebrow">TRY THE MODEL</p>
+            <h2>Analyze a road image</h2>
+          </div>
+          <span class="model-pill"><span class="status-dot"></span> Custom Vision · Iteration1</span>
+        </div>
+
+        <div class="work-grid">
+          <section class="panel upload-panel">
+            <div class="panel-title-row">
+              <div><span class="step-number">01</span><h3>Upload an image</h3></div>
+              <span class="micro-label">JPG · PNG · BMP · GIF</span>
+            </div>
+
+            <input id="imageInput" type="file" accept="image/jpeg,image/png,image/bmp,image/gif" hidden />
+            <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Choose a road image or drag and drop an image">
+              <div id="uploadPrompt" class="upload-prompt">
+                <div class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" /></svg></div>
+                <strong>Drop your road image here</strong>
+                <span>or <button id="browseButton" class="text-button" type="button">browse files</button></span>
+                <small>Maximum file size: 4 MB</small>
+              </div>
+              <div id="previewWrap" class="preview-wrap hidden">
+                <img id="imagePreview" alt="Selected road image preview" />
+                <div class="preview-overlay"><span id="fileName">road-image.jpg</span><button id="removeImage" class="remove-button" type="button" aria-label="Remove selected image">×</button></div>
+              </div>
+            </div>
+
+            <div class="file-hint"><span class="hint-icon">i</span><span>For best results, use a clear road-surface photo similar to the images used to train your model.</span></div>
+            <button id="classifyButton" class="primary-button" type="button" disabled>
+              <span class="button-label">Classify road image</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+              <span id="buttonSpinner" class="spinner hidden" aria-hidden="true"></span>
+            </button>
+            <p class="privacy-note"><span aria-hidden="true">▣</span> Image is sent to your configured Azure Custom Vision endpoint for prediction.</p>
+          </section>
+
+          <section class="panel results-panel" aria-live="polite">
+            <div class="panel-title-row">
+              <div><span class="step-number">02</span><h3>Prediction results</h3></div>
+              <span class="result-label" id="resultStatus">WAITING</span>
+            </div>
+
+            <div id="emptyResults" class="empty-results">
+              <div class="result-illustration"><div class="result-ring ring-one"></div><div class="result-ring ring-two"></div><div class="result-center"><span>✳</span></div></div>
+              <strong>Your results will appear here</strong>
+              <p>Upload a road image and select <b>Classify road image</b> to see the model's prediction.</p>
+            </div>
+
+            <div id="loadingResults" class="loading-results hidden">
+              <div class="loader-orbit"><span></span></div>
+              <strong>Analyzing your image</strong>
+              <p>Contacting the Custom Vision prediction service…</p>
+            </div>
+
+            <div id="predictionResults" class="prediction-results hidden">
+              <div class="top-prediction">
+                <div class="prediction-icon" id="topPredictionIcon">✓</div>
+                <div class="top-prediction-copy"><span>TOP PREDICTION</span><strong id="topTagName">Normal</strong><small id="topConfidence">Confidence 0%</small></div>
+                <div class="confidence-score" id="confidenceScore">0%</div>
+              </div>
+              <div class="prediction-list-heading"><strong>All class probabilities</strong><span>Highest first</span></div>
+              <div id="predictionBars" class="prediction-bars"></div>
+              <div class="result-footnote"><span>ⓘ</span><span>Confidence is the model's score for each label, not a guarantee that the road is safe.</span></div>
+            </div>
+
+            <div id="errorBox" class="error-box hidden" role="alert">
+              <div class="error-icon">!</div>
+              <div><strong id="errorTitle">Prediction failed</strong><p id="errorMessage">Please check your settings and try again.</p></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="how-section">
+        <div class="how-intro"><p class="eyebrow dark-eyebrow">HOW IT WORKS</p><h2>Three simple steps</h2></div>
+        <div class="how-steps">
+          <article class="how-step"><span class="how-number">1</span><div><strong>Choose a photo</strong><p>Upload a clear image of the road surface.</p></div></article>
+          <article class="how-step"><span class="how-number">2</span><div><strong>Run the classifier</strong><p>Azure Custom Vision evaluates the image.</p></div></article>
+          <article class="how-step"><span class="how-number">3</span><div><strong>Review the result</strong><p>See the predicted class and confidence scores.</p></div></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><span>RoadSense <span class="footer-dot">·</span> College project prototype</span><span>Powered by Azure Custom Vision</span></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

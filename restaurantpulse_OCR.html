@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestaurantPulse AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+:root{--navy:#17263c;--muted:#8290a3;--purple:#6558dc;--green:#15966b;--red:#df5b60;--orange:#df9b37;--blue:#4c8acb;--border:#e9edf3;--bg:#f6f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{min-height:100vh}.sidebar{width:245px;background:#17263c;color:white;padding:28px 18px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:5}
+.brand{font:700 21px Outfit;margin-bottom:45px}.brand span{color:#9b91ff}.side-label{color:#8190a6;font-size:10px;letter-spacing:1.6px}
+.nav{width:100%;padding:13px;color:#aab6c8;background:transparent;border:0;text-align:left;border-radius:9px;margin:4px 0}.nav:hover,.nav.active{background:#2c3b54;color:white}
+.side-bottom{margin-top:auto;display:flex;align-items:center;gap:12px;padding:15px 0;border-top:1px solid #344259;font-size:12px}.side-bottom small{display:block;color:#9eacc0;margin-top:4px}.avatar{background:#7568e8;padding:11px;border-radius:50%;font-weight:bold}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 4%}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.topbar small{color:var(--muted);font-size:10px;letter-spacing:1.2px}
+h1,h2,h3{font-family:Outfit,sans-serif}h2{font-size:23px;margin:6px 0}.top-right{font-size:12px;color:var(--muted)}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#20b987;margin-right:6px}
+.welcome{background:linear-gradient(120deg,#262e63,#6658d9);border-radius:18px;padding:36px;color:white;display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.welcome h1{font-size:clamp(25px,3vw,37px);line-height:1.2;margin:14px 0}.welcome p{color:#d5d5f1;font-size:13px}.eyebrow{color:#c2baff;font-size:10px;letter-spacing:2px}.welcome-icon{font-size:100px;color:#a49aff;opacity:.5}
+.primary{background:var(--purple);color:white;border:0;padding:12px 18px;border-radius:8px;font-weight:700;font-size:12px}.welcome .primary{background:white;color:#4f45b8}.primary:disabled{opacity:.4;cursor:not-allowed}.primary:hover:not(:disabled){filter:brightness(.92)}.full{width:100%;margin-top:18px}
+.secondary{border:1px solid var(--border);background:white;padding:9px 13px;border-radius:7px;color:var(--navy)}.danger{color:#c7444b;border-color:#f0d5d7}.section-head,.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.section-head{margin-bottom:15px}.section-head h3,.panel h3{margin-bottom:5px;font-size:16px}.section-head p,.panel-head p,.upload-panel>p{color:var(--muted);font-size:12px;margin-bottom:0}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}.stat,.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:21px}.stat span,.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font:700 29px Outfit;margin:12px 0 4px}.green{color:var(--green)}.red{color:var(--red)}.orange{color:var(--orange)}.blue{color:var(--blue)}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.panel-head{margin-bottom:20px}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:28px;min-height:165px}.donut{width:145px;height:145px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}.donut>div{background:white;border-radius:50%;width:105px;height:105px;display:grid;place-content:center;text-align:center}.donut b{font:700 23px Outfit}.donut small{color:var(--muted)}
+.legend p{font-size:12px;margin:12px 0;display:flex;gap:9px;align-items:center}.legend b{margin-left:auto}.dot{width:9px;height:9px;border-radius:50%}.g{background:#15966b}.r{background:#df5b60}.o{background:#df9b37}.b{background:#4c8acb}
+.bar-row{margin:17px 0}.bar-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:7px}.track{height:7px;background:#edf0f5;border-radius:8px;overflow:hidden}.fill{height:100%;border-radius:8px;background:#6558dc}
+.issue{padding:12px 0;border-bottom:1px solid var(--border);font-size:12px}.issue:last-child{border:0}.issue b{display:block;margin-bottom:5px}.issue small{color:var(--muted)}.rec{background:#f5f4ff;padding:13px;border-radius:9px;margin:10px 0;font-size:12px;line-height:1.6}.empty{color:var(--muted);font-size:12px;padding:18px 0}
+.hidden{display:none!important}.upload-panel{max-width:800px;margin:auto;padding:30px}.dropzone{display:block;border:2px dashed #d7d5f2;background:#fafaff;text-align:center;padding:40px 15px;margin-top:25px;border-radius:13px;cursor:pointer}.dropzone:hover{border-color:var(--purple);background:#f5f3ff}.upload-symbol{font-size:34px;color:var(--purple)}.dropzone h3{margin:12px 0}.dropzone p,.dropzone small{font-size:12px;color:var(--muted)}
+.preview-area{margin-top:20px;display:flex;gap:15px;align-items:center}.preview-area img{width:130px;max-height:130px;object-fit:contain;border-radius:8px;border:1px solid var(--border)}
+.status{font-size:12px;margin-top:14px;color:var(--purple);white-space:pre-wrap;line-height:1.6}.status.error{color:var(--red)}.field-label{display:block;font-size:12px;font-weight:bold;margin-top:24px;margin-bottom:9px}textarea{width:100%;border:1px solid var(--border);padding:14px;border-radius:8px;resize:vertical;line-height:1.6}.hint{color:var(--muted);font-size:11px}
+.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}th,td{padding:14px 10px;border-bottom:1px solid var(--border);vertical-align:top}th{color:var(--muted)}.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:bold}.pill.positive{background:#e6f6ef;color:#13865e}.pill.negative{background:#fff0ef;color:#cf5050}.pill.mixed{background:#fff5e5;color:#b37a19}.pill.neutral{background:#edf3fa;color:#4c7197}
+.report-controls{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:25px 0}.report-controls label{display:grid;gap:7px;font-size:11px}.report-controls input,.search-input,.filter-select{padding:10px;border:1px solid var(--border);border-radius:7px;background:white;color:var(--navy)}
+.comparison{padding-top:15px}.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.comparison-card{padding:20px;background:#f7f8fc;border-radius:10px}.comparison-card b{font:700 27px Outfit}
+.history-tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.search-input{min-width:220px;flex:1}.table-action{padding:5px 8px;border:1px solid var(--border);background:white;border-radius:6px;color:#c7444b;font-size:11px}
+footer{color:var(--muted);font-size:10px;padding:25px 0;text-align:center}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.sidebar{width:70px;padding:20px 8px}.brand{font-size:0;text-align:center}.brand span{font-size:25px}.side-label,.nav{font-size:0;text-align:center}.nav{padding:15px 3px}.side-bottom{justify-content:center}.side-bottom>div:last-child{display:none}.main{margin-left:70px;width:calc(100% - 70px);padding:20px 3%}}
+@media(max-width:600px){.grid-two{grid-template-columns:1fr}.welcome{padding:23px}.welcome-icon{display:none}.top-right{display:none}.stat{padding:14px}.stat strong{font-size:23px}.donut-wrap{gap:12px}.stats{grid-template-columns:repeat(2,1fr)}.comparison-grid{grid-template-columns:1fr}.upload-panel{padding:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span>✦</span> RestaurantPulse</div><p class="side-label">WORKSPACE</p>
+  <button class="nav active" data-view="dashboard">▦ &nbsp; Dashboard</button>
+  <button class="nav" data-view="upload">＋ &nbsp; Upload Feedback</button>
+  <button class="nav" data-view="history">◷ &nbsp; Feedback History</button>
+  <button class="nav" data-view="reports">▤ &nbsp; Monthly Reports</button>
+  <div class="side-bottom"><div class="avatar">RM</div><div><b>Restaurant Manager</b><small>Admin workspace</small></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><small>RESTAURANT MANAGEMENT / <span id="pageName">DASHBOARD</span></small><h2 id="heading">Restaurant Overview</h2></div><div class="top-right"><span class="live-dot"></span> Feedback intelligence</div></header>
+
+<section id="dashboard" class="view">
+  <div class="welcome"><div><span class="eyebrow">CUSTOMER EXPERIENCE ANALYTICS</span><h1>Understand your customers.<br>Improve your restaurant.</h1><p>Turn customer opinions into actionable restaurant insights.</p><button class="primary" onclick="showView('upload')">+ Analyse new feedback</button></div><div class="welcome-icon">✦</div></div>
+  <div class="section-head"><div><h3>Performance snapshot</h3><p>Your collected customer feedback</p></div><select id="period" onchange="renderDashboard()"><option value="all">All time</option><option value="month">This month</option></select></div>
+  <div class="stats">
+    <div class="stat"><span>Total feedback</span><strong id="total">0</strong><small>Customer opinions</small></div>
+    <div class="stat"><span>Positive</span><strong class="green" id="positive">0%</strong><small>Positive sentiment</small></div>
+    <div class="stat"><span>Negative</span><strong class="red" id="negative">0%</strong><small>Needs attention</small></div>
+    <div class="stat"><span>Mixed</span><strong class="orange" id="mixed">0%</strong><small>Both opinions</small></div>
+    <div class="stat"><span>Neutral</span><strong class="blue" id="neutral">0%</strong><small>Informational comments</small></div>
+  </div>
+  <div class="grid-two">
+    <div class="panel"><div class="panel-head"><div><h3>Sentiment distribution</h3><p>Customer opinion breakdown</p></div></div><div class="donut-wrap"><div id="donut" class="donut"><div><b id="donutNumber">0%</b><small>Positive</small></div></div><div class="legend"><p><i class="dot g"></i> Positive <b id="legendP">0</b></p><p><i class="dot r"></i> Negative <b id="legendN">0</b></p><p><i class="dot o"></i> Mixed <b id="legendM">0</b></p><p><i class="dot b"></i> Neutral <b id="legendU">0</b></p></div></div></div>
+    <div class="panel"><div class="panel-head"><div><h3>Category performance</h3><p>Positive sentiment by aspect</p></div></div><div id="categoryBars"><p class="empty">Upload feedback to see insights.</p></div></div>
+  </div>
+  <div class="grid-two">
+    <div class="panel"><div class="panel-head"><div><h3>Priority improvement areas</h3><p>Categories with the most negative feedback</p></div></div><div id="issues"><p class="empty">No issues detected yet.</p></div></div>
+    <div class="panel"><div class="panel-head"><div><h3>Management recommendations</h3><p>Suggested actions based on feedback keywords</p></div></div><div id="recommendations"><p class="empty">Recommendations will appear here.</p></div></div>
+  </div>
+</section>
+
+<section id="upload" class="view hidden">
+<div class="panel upload-panel"><h3>Upload customer feedback</h3><p>Upload a photograph of your restaurant's handwritten notes, or type feedback manually.</p>
+<label class="dropzone" id="dropzone"><input type="file" id="fileInput" accept="image/jpeg,image/png,image/bmp,image/webp" hidden><div class="upload-symbol">↑</div><h3>Drop your feedback image here</h3><p>or click to browse your device</p><small>JPG, PNG, WEBP or BMP · Maximum 4 MB</small></label>
+<div id="previewArea" class="preview-area hidden"><img id="preview" alt="Feedback preview"><button class="secondary" onclick="clearImage()">Remove image</button></div>
+<button class="primary full" id="ocrButton" onclick="runOCR()" disabled>Extract text using Azure OCR →</button><div id="ocrStatus" class="status" role="status"></div>
+<div id="textArea"><label class="field-label" for="feedbackText">Customer feedback (editable)</label><textarea id="feedbackText" rows="6" placeholder="Type feedback here, or upload an image and extract text..."></textarea><p class="hint">You can enter multiple comments on separate lines. Review OCR text before analysis.</p><button class="primary full" id="analyseButton" onclick="analyseFeedback()">Analyse customer feedback →</button></div><div id="analysisStatus" class="status" role="status"></div>
+</div></section>
+
+<section id="history" class="view hidden"><div class="panel"><div class="panel-head"><div><h3>Feedback history</h3><p>All analysed customer opinions saved in this browser</p></div><button class="secondary danger" onclick="clearAllFeedback()">Clear all history</button></div>
+<div class="history-tools"><input id="historySearch" class="search-input" type="search" placeholder="Search feedback or category..." oninput="renderHistory()"><select id="sentimentFilter" class="filter-select" onchange="renderHistory()"><option value="all">All sentiments</option><option>Positive</option><option>Negative</option><option>Mixed</option><option>Neutral</option></select></div>
+<div class="table-scroll"><table><thead><tr><th>Date</th><th>Feedback</th><th>Category</th><th>Sentiment</th><th>Action</th></tr></thead><tbody id="historyRows"><tr><td colspan="5">No feedback collected yet.</td></tr></tbody></table></div></div></section>
+
+<section id="reports" class="view hidden"><div class="panel"><h3>Monthly performance reports</h3><p>Compare customer sentiment across reporting months.</p>
+<div class="report-controls"><label>First month<input type="month" id="monthOne"></label><label>Second month<input type="month" id="monthTwo"></label><button class="primary" onclick="compareMonths()">Compare months</button></div><div id="comparison" class="comparison"><p class="empty">Choose two months to compare performance.</p></div>
+<div class="panel-head" style="margin-top:32px"><div><h3>Monthly overview</h3><p>Feedback totals grouped by month</p></div></div><div class="table-scroll"><table><thead><tr><th>Month</th><th>Total</th><th>Positive</th><th>Negative</th><th>Mixed</th><th>Neutral</th></tr></thead><tbody id="monthlyRows"><tr><td colspan="6">No monthly data yet.</td></tr></tbody></table></div>
+</div></section>
+<footer>RestaurantPulse AI · OCR-powered restaurant intelligence</footer>
+</main></div>
+
+<script>
+// ---------------- CONFIGURATION ----------------
+// For a quick local demo, enter a NEW Azure key below.
+// Recommended for deployment: call Azure through a backend/Cloudflare Worker
+// and keep the key there. Never publish a real Azure key in client-side code.
+const AZURE_ENDPOINT = "https://mahadocumentaiservice.cognitiveservices.azure.com";
+const AZURE_KEY = "PASTE_YOUR_NEW_AZURE_KEY_HERE";
+const AZURE_API_VERSION = "2024-11-30";
+const STORAGE_KEY = "restaurantPulseDataV2";
+const LEGACY_STORAGE_KEY = "restaurantPulseData";
+
+let selectedFile = null;
+let feedbacks = loadData();
+let previewUrl = null;
+
+const categoryKeywords = {
+ "Food Quality":["food","taste","tasty","delicious","biryani","pizza","burger","pasta","dish","meal","flavour","flavor","fresh","stale","spicy","cold","hot","undercooked","overcooked","salty","sweet","menu","portion","bland","cooked","quality"],
+ "Staff Behaviour":["staff","waiter","waitress","employee","rude","polite","friendly","behaviour","behavior","attitude","manager","chef","professional","helpful","careless"],
+ "Service":["service","served","serving","order","delivery","waiting","wait","slow","fast","delay","late","quick","response","attention","improve","improvement"],
+ "Ambience":["ambience","atmosphere","music","noise","noisy","lighting","interior","decoration","seating","comfortable","environment"],
+ "Hygiene":["clean","dirty","hygiene","washroom","toilet","table","floor","smell","sanitary","neat","unclean"],
+ "Pricing":["price","expensive","cheap","cost","bill","affordable","value","money","overpriced","reasonable"],
+ "Facilities":["parking","ac","air conditioning","wifi","water","facility","facilities","space","restroom"]
+};
+const positiveWords = new Set(["good","great","excellent","amazing","awesome","delicious","tasty","fresh","wonderful","perfect","best","love","loved","beautiful","friendly","polite","clean","quick","fast","comfortable","reasonable","affordable","fantastic","nice","superb","helpful","enjoyed","happy","satisfied","recommend","pleasant","efficient","excellent"," prompt","improved"]);
+const negativeWords = new Set(["bad","worst","terrible","horrible","poor","rude","slow","dirty","stale","cold","expensive","overpriced","disgusting","awful","delay","delayed","undercooked","overcooked","unfriendly","unprofessional","noisy","uncomfortable","disappointed","waste","problem","issue","inadequate","unpleasant","wrong","small","insufficient","careless","bland","salty","late","improve","improvement","lack","lacking","waited"]);
+const negators = new Set(["not","never","no","isn't","wasn't","weren't","didn't","hardly","without","cannot","can't"]);
+const negativePhrases = ["need to improve","needs improvement","needs to improve","should improve","must improve","could be better","room for improvement","not good","not satisfied","not happy","poor service","bad service","too slow","long wait","waiting too long","not fresh","not clean","not worth","high price","very expensive","less quantity","small portion","no response","never again"];
+const positivePhrases = ["very good","really good","excellent service","great service","value for money","highly recommend","well maintained","very tasty","good quality","friendly staff","quick service","on time","loved the food"];
+
+function loadData(){
+  try{
+    let raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw){raw=localStorage.getItem(LEGACY_STORAGE_KEY);if(raw)localStorage.setItem(STORAGE_KEY,raw);}
+    const parsed=JSON.parse(raw||"[]");
+    if(!Array.isArray(parsed))return [];
+    return parsed.map((f,i)=>({
+      id:f.id??`${Date.now()}-${i}`,text:String(f.text??""),sentiment:["Positive","Negative","Mixed","Neutral"].includes(f.sentiment)?f.sentiment:"Neutral",
+      categories:Array.isArray(f.categories)?f.categories:["Other"],date:f.date||new Date().toISOString()
+    }));
+  }catch(e){console.warn("Could not load saved feedback:",e);return [];}
+}
+function saveData(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(feedbacks));return true;}
+  catch(e){alert("Could not save data. Your browser storage may be full or disabled.");return false;}
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showView(view){
+  document.querySelectorAll(".view").forEach(el=>el.classList.add("hidden"));
+  document.getElementById(view).classList.remove("hidden");
+  document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.view===view));
+  const titles={dashboard:"Restaurant Overview",upload:"Upload Feedback",history:"Feedback History",reports:"Monthly Reports"};
+  document.getElementById("heading").textContent=titles[view];document.getElementById("pageName").textContent=view.toUpperCase();
+  if(view==="dashboard")renderDashboard();if(view==="history")renderHistory();if(view==="reports")renderMonthlyOverview();
+}
+document.querySelectorAll(".nav").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
+
+const fileInput=document.getElementById("fileInput"),dropzone=document.getElementById("dropzone");
+fileInput.addEventListener("change",e=>handleFile(e.target.files[0]));
+function handleFile(file){
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/bmp","image/webp"].includes(file.type)){alert("Please upload a JPG, PNG, WEBP or BMP image.");return;}
+  if(file.size>4*1024*1024){alert("Image must be smaller than 4 MB.");return;}
+  selectedFile=file;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);
+  document.getElementById("preview").src=previewUrl;document.getElementById("previewArea").classList.remove("hidden");
+  document.getElementById("ocrButton").disabled=false;document.getElementById("ocrStatus").textContent="";
+}
+dropzone.addEventListener("dragover",e=>{e.preventDefault();dropzone.style.borderColor="#6558dc";});
+dropzone.addEventListener("dragleave",()=>dropzone.style.borderColor="");
+dropzone.addEventListener("drop",e=>{e.preventDefault();dropzone.style.borderColor="";handleFile(e.dataTransfer.files[0]);});
+function clearImage(){
+  selectedFile=null;fileInput.value="";if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;
+  document.getElementById("preview").removeAttribute("src");document.getElementById("previewArea").classList.add("hidden");
+  document.getElementById("ocrButton").disabled=true;document.getElementById("ocrStatus").textContent="";
+}
+function setStatus(id,message,isError=false){const el=document.getElementById(id);el.textContent=message;el.classList.toggle("error",isError);}
+async function runOCR(){
+  if(!selectedFile)return;
+  if(!AZURE_KEY||AZURE_KEY==="PASTE_YOUR_NEW_AZURE_KEY_HERE"){setStatus("ocrStatus","Add your Azure key in the CONFIGURATION section of the code first.",true);return;}
+  const button=document.getElementById("ocrButton");button.disabled=true;button.textContent="Extracting text...";
+  setStatus("ocrStatus","Connecting to Azure Document Intelligence...");
+  try{
+    const endpoint=AZURE_ENDPOINT.replace(/\/+$/,"");
+    const start=await fetch(`${endpoint}/documentintelligence/documentModels/prebuilt-read:analyze?api-version=${AZURE_API_VERSION}`,{
+      method:"POST",headers:{"Ocp-Apim-Subscription-Key":AZURE_KEY,"Content-Type":selectedFile.type},body:selectedFile
+    });
+    if(!start.ok){const body=await start.text();throw new Error(`Azure request failed (${start.status}). ${body.slice(0,350)}`);}
+    const operationUrl=start.headers.get("Operation-Location");if(!operationUrl)throw new Error("Azure did not return an Operation-Location header.");
+    setStatus("ocrStatus","Image received. Reading printed text and handwriting...");
+    let result=null;
+    for(let attempt=0;attempt<40;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,1000));
+      const poll=await fetch(operationUrl,{headers:{"Ocp-Apim-Subscription-Key":AZURE_KEY}});
+      if(!poll.ok)throw new Error(`OCR status check failed (${poll.status}). ${(await poll.text()).slice(0,250)}`);
+      result=await poll.json();
+      if(result.status==="succeeded")break;
+      if(result.status==="failed")throw new Error(result.error?.message||"Azure could not process this image.");
+    }
+    if(result?.status!=="succeeded")throw new Error("OCR timed out. Please try again with a clearer or smaller image.");
+    const pages=result.analyzeResult?.pages||[];
+    let lines=pages.flatMap(page=>(page.lines||[]).map(line=>line.content||""));
+    if(!lines.length&&result.analyzeResult?.content)lines=[result.analyzeResult.content];
+    const extracted=lines.join("\n").trim();
+    if(!extracted)throw new Error("No readable text detected. Try a sharper, well-lit image.");
+    document.getElementById("feedbackText").value=extracted;
+    setStatus("ocrStatus","✓ Text extracted successfully. Review and edit it before analysis.");
+  }catch(err){console.error(err);setStatus("ocrStatus","✕ "+err.message,true);}
+  finally{button.disabled=!selectedFile;button.textContent="Extract text using Azure OCR →";}
+}
+
+// Split one customer's comment into clauses for aspect analysis.
+// IMPORTANT: clauses are NOT saved as separate feedback records.
+function splitFeedback(text){
+  const normalized=text.replace(/\\r/g," ").replace(/\\n+/g," ").replace(/\\s+/g," ").trim();
+  if(!normalized) return [];
+  const clauses=normalized
+    .split(/\\s+(?:but|however|although|whereas|while)\\s+/i)
+    .flatMap(part => part.match(/[^.!?]+[.!?]?/g) || [part])
+    .map(part => part.trim().replace(/^[,;:\\s]+|[,;:\\s]+$/g,""))
+    .filter(Boolean);
+  return clauses;
+}
+function wordsOf(text){return text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g)||[];}
+function phraseScore(text,phrases){let score=0;for(const phrase of phrases){if(text.includes(phrase))score+=phrase.split(" ").length>2?2:1;}return score;}
+function sentimentScore(sentence){
+  const lower=sentence.toLowerCase(),words=wordsOf(lower);let pos=phraseScore(lower,positivePhrases),neg=phraseScore(lower,negativePhrases);
+  words.forEach((word,index)=>{
+    const negated=words.slice(Math.max(0,index-3),index).some(w=>negators.has(w));
+    if(positiveWords.has(word)){if(negated)neg++;else pos++;}
+    if(negativeWords.has(word)){if(negated)pos++;else neg++;}
+  });
+  return {positive:pos,negative:neg};
+}
+function analyseSentence(sentence){
+  const score=sentimentScore(sentence);
+  if(score.positive>0&&score.negative>0)return "Mixed";
+  if(score.positive>score.negative)return "Positive";
+  if(score.negative>score.positive)return "Negative";
+  return "Neutral";
+}
+function findCategories(sentence){
+  const lower=sentence.toLowerCase(),words=wordsOf(lower),found=[];
+  for(const [category,keywords] of Object.entries(categoryKeywords)){
+    if(keywords.some(keyword=>keyword.includes(" ")?lower.includes(keyword):words.includes(keyword)))found.push(category);
+  }
+  return found.length?found:["Other"];
+}
+function analyseFeedback(){
+  const input=document.getElementById("feedbackText").value.trim();
+  if(!input){setStatus("analysisStatus","Please enter or extract feedback first.",true);return;}
+  const clauses=splitFeedback(input);
+  if(!clauses.length){setStatus("analysisStatus","No readable feedback was found.",true);return;}
+
+  // Track sentiment separately for each detected aspect.
+  const categoryScores={};
+  let hasPositive=false,hasNegative=false;
+  clauses.forEach(clause=>{
+    const sentiment=analyseSentence(clause);
+    const score=sentimentScore(clause);
+    if(score.positive>score.negative) hasPositive=true;
+    if(score.negative>score.positive) hasNegative=true;
+    const cats=findCategories(clause);
+    cats.forEach(category=>{
+      if(!categoryScores[category]) categoryScores[category]={positive:0,negative:0,neutral:0};
+      categoryScores[category].positive+=score.positive;
+      categoryScores[category].negative+=score.negative;
+      if(sentiment==="Neutral") categoryScores[category].neutral++;
+    });
+  });
+
+  const categorySentiments={};
+  Object.entries(categoryScores).forEach(([category,score])=>{
+    categorySentiments[category]=score.positive>score.negative?"Positive":
+      score.negative>score.positive?"Negative":"Neutral";
+  });
+  const overall=hasPositive&&hasNegative?"Mixed":
+    hasPositive?"Positive":hasNegative?"Negative":"Neutral";
+  const now=new Date().toISOString();
+  const entry={
+    id:`${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    text:input,
+    sentiment:overall,
+    categories:Object.keys(categorySentiments),
+    categorySentiments,
+    date:now
+  };
+
+  const previous=feedbacks.length;
+  feedbacks=[...feedbacks,entry];
+  if(!saveData()){feedbacks=feedbacks.slice(0,previous);return;}
+
+  setStatus("analysisStatus",
+    `✓ 1 feedback entry analysed and saved.\\nOverall sentiment: ${overall}.\\n`+
+    Object.entries(categorySentiments).map(([category,sentiment])=>`${category}: ${sentiment}`).join(" · ")
+  );
+  renderDashboard();renderHistory();renderMonthlyOverview();
+}
+
+// Statistics use every saved entry as the denominator, including neutral feedback.
+function calculateStats(data){
+  const counts={Positive:0,Negative:0,Mixed:0,Neutral:0};
+  data.forEach(f=>{if(counts[f.sentiment]!==undefined)counts[f.sentiment]++;});
+  const total=data.length,pct={};
+  Object.keys(counts).forEach(k=>pct[k]=total?Math.round(counts[k]/total*100):0);
+  return {counts,total,pct};
+}
+function getFilteredData(){
+  if(document.getElementById("period")?.value!=="month")return feedbacks;
+  const now=new Date();return feedbacks.filter(f=>{const d=new Date(f.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+}
+function getCategoryStats(data){
+  const result={};
+  data.forEach(f=>{
+    const cats=f.categories||["Other"];
+    cats.forEach(category=>{
+      if(!result[category])result[category]={Positive:0,Negative:0,Mixed:0,Neutral:0};
+      // New records use aspect-level sentiment. Older saved records fall back
+      // to their original overall sentiment for backward compatibility.
+      const aspectSentiment=f.categorySentiments?.[category]||f.sentiment||"Neutral";
+      result[category][aspectSentiment]=(result[category][aspectSentiment]||0)+1;
+    });
+  });
+  return result;
+}
+function renderDashboard(){
+  const data=getFilteredData(),s=calculateStats(data),c=s.counts;
+  document.getElementById("total").textContent=s.total;
+  document.getElementById("positive").textContent=s.pct.Positive+"%";
+  document.getElementById("negative").textContent=s.pct.Negative+"%";
+  document.getElementById("mixed").textContent=s.pct.Mixed+"%";
+  document.getElementById("neutral").textContent=s.pct.Neutral+"%";
+  document.getElementById("donutNumber").textContent=s.pct.Positive+"%";
+  document.getElementById("legendP").textContent=c.Positive;document.getElementById("legendN").textContent=c.Negative;
+  document.getElementById("legendM").textContent=c.Mixed;document.getElementById("legendU").textContent=c.Neutral;
+  const p=s.pct.Positive,n=p+s.pct.Negative,m=n+s.pct.Mixed;
+  document.getElementById("donut").style.background=`conic-gradient(#15966b 0% ${p}%,#df5b60 ${p}% ${n}%,#df9b37 ${n}% ${m}%,#4c8acb ${m}% 100%)`;
+  const entries=Object.entries(getCategoryStats(data));
+  document.getElementById("categoryBars").innerHTML=entries.length?entries.map(([name,v])=>{
+    const total=Object.values(v).reduce((a,b)=>a+b,0),pct=total?Math.round(v.Positive/total*100):0;
+    return `<div class="bar-row"><div class="bar-label"><span>${escapeHTML(name)}</span><b>${pct}% positive</b></div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+  }).join(""):'<p class="empty">Upload feedback to see category insights.</p>';
+  const issues=entries.map(([name,v])=>({name,negative:v.Negative,total:Object.values(v).reduce((a,b)=>a+b,0)})).filter(x=>x.negative>0).sort((a,b)=>b.negative-a.negative);
+  document.getElementById("issues").innerHTML=issues.length?issues.slice(0,5).map(x=>`<div class="issue"><b>${escapeHTML(x.name)}</b><small>${x.negative} negative comments out of ${x.total} mentions</small></div>`).join(""):'<p class="empty">No negative feedback detected.</p>';
+  const advice={"Food Quality":"Review preparation, ingredient freshness, taste consistency and serving temperature.","Staff Behaviour":"Consider customer-service training and monitor staff interactions.","Service":"Review order workflows, staffing levels and waiting times during peak hours.","Ambience":"Review lighting, music volume, seating comfort and atmosphere.","Hygiene":"Increase cleaning checks and introduce regular hygiene inspections.","Pricing":"Review menu pricing, portion sizes and value for money.","Facilities":"Inspect facilities and address recurring complaints.","Other":"Review these comments manually to discover the underlying issue."};
+  document.getElementById("recommendations").innerHTML=issues.length?issues.slice(0,4).map(x=>`<div class="rec"><b>${escapeHTML(x.name)}:</b> ${advice[x.name]||advice.Other}</div>`).join(""):'<p class="empty">More feedback is needed for recommendations.</p>';
+}
+function renderHistory(){
+  const rows=document.getElementById("historyRows"),query=(document.getElementById("historySearch")?.value||"").toLowerCase(),filter=document.getElementById("sentimentFilter")?.value||"all";
+  const data=[...feedbacks].reverse().filter(f=>(filter==="all"||f.sentiment===filter)&&(`${f.text} ${(f.categories||[]).join(" ")}`).toLowerCase().includes(query));
+  if(!data.length){rows.innerHTML=`<tr><td colspan="5">${feedbacks.length?"No matching feedback found.":"No feedback collected yet."}</td></tr>`;return;}
+  rows.innerHTML=data.map(f=>`<tr><td>${escapeHTML(new Date(f.date).toLocaleString())}</td><td>${escapeHTML(f.text)}</td><td>${(f.categories||["Other"]).map(category=>`${escapeHTML(category)}${f.categorySentiments?.[category] ? ` (${escapeHTML(f.categorySentiments[category])})` : ""}`).join(", ")}</td><td><span class="pill ${f.sentiment.toLowerCase()}">${f.sentiment}</span></td><td><button class="table-action" onclick="deleteFeedback('${String(f.id).replace(/'/g,"")}')">Delete</button></td></tr>`).join("");
+}
+function deleteFeedback(id){
+  if(!confirm("Delete this feedback entry?"))return;
+  feedbacks=feedbacks.filter(f=>String(f.id)!==String(id));saveData();renderHistory();renderDashboard();renderMonthlyOverview();
+}
+function clearAllFeedback(){
+  if(!feedbacks.length){alert("There is no history to clear.");return;}
+  if(!confirm("This will permanently delete all feedback saved in this browser. Continue?"))return;
+  feedbacks=[];saveData();renderHistory();renderDashboard();renderMonthlyOverview();
+}
+function monthEntries(month){return feedbacks.filter(f=>String(f.date).slice(0,7)===month);}
+function compareMonths(){
+  const m1=document.getElementById("monthOne").value,m2=document.getElementById("monthTwo").value,box=document.getElementById("comparison");
+  if(!m1||!m2||m1===m2){box.innerHTML='<p class="empty">Please choose two different months.</p>';return;}
+  const a=calculateStats(monthEntries(m1)),b=calculateStats(monthEntries(m2));
+  const change=b.pct.Positive-a.pct.Positive,changeLabel=`${change>0?"+":""}${change} percentage points`;
+  const monthName=m=>new Date(m+"-02").toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  box.innerHTML=`<div class="comparison-grid"><div class="comparison-card"><small>${escapeHTML(monthName(m1))}</small><p><b>${a.pct.Positive}%</b></p>Positive sentiment<p>${a.total} analysed entries</p><small>Negative ${a.pct.Negative}% · Mixed ${a.pct.Mixed}% · Neutral ${a.pct.Neutral}%</small></div><div class="comparison-card"><small>${escapeHTML(monthName(m2))}</small><p><b>${b.pct.Positive}%</b></p>Positive sentiment<p>${b.total} analysed entries</p><small>Negative ${b.pct.Negative}% · Mixed ${b.pct.Mixed}% · Neutral ${b.pct.Neutral}%</small></div></div><div class="rec" style="margin-top:18px"><b>${change>0?"Positive sentiment increased":change<0?"Positive sentiment decreased":"Positive sentiment was unchanged"}</b><p>${changeLabel}. ${a.total===0||b.total===0?"One of the selected months has no saved feedback, so interpret this comparison cautiously.":change>0?"Customer satisfaction indicators improved.":change<0?"Review negative comments and recent operational changes.":"Continue monitoring customer feedback."}</p></div>`;
+}
+function renderMonthlyOverview(){
+  const groups={};feedbacks.forEach(f=>{const key=String(f.date).slice(0,7)||"Unknown";(groups[key]??=[]).push(f);});
+  const keys=Object.keys(groups).sort().reverse(),body=document.getElementById("monthlyRows");
+  if(!keys.length){body.innerHTML='<tr><td colspan="6">No monthly data yet.</td></tr>';return;}
+  body.innerHTML=keys.map(month=>{const s=calculateStats(groups[month]),c=s.counts;return `<tr><td>${escapeHTML(month)}</td><td>${s.total}</td><td>${c.Positive} (${s.pct.Positive}%)</td><td>${c.Negative} (${s.pct.Negative}%)</td><td>${c.Mixed} (${s.pct.Mixed}%)</td><td>${c.Neutral} (${s.pct.Neutral}%)</td></tr>`;}).join("");
+}
+renderDashboard();renderHistory();renderMonthlyOverview();
+</script>
+</body>
+</html>

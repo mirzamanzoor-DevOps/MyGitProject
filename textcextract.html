@@ -1,0 +1,1048 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Textify AI | Image to Text</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary: #6957e8;
+    --primary-dark: #5140cb;
+    --light: #f5f3ff;
+    --text: #202039;
+    --muted: #89899e;
+    --border: #eae8f4;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f8f8fc;
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button {
+    font-family: inherit;
+}
+
+header {
+    height: 76px;
+    padding: 0 8%;
+    background: rgba(255,255,255,.9);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(15px);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-family: Outfit;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.logo-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg,#7865f5,#5541cb);
+    color: white;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #77758c;
+}
+
+.online-dot {
+    width: 8px;
+    height: 8px;
+    background: #29bd86;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px #e5f8ef;
+}
+
+.hero {
+    text-align: center;
+    padding: 65px 20px 40px;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 30px;
+    background: #eeebff;
+    color: #6551d8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-family: Outfit;
+    font-size: clamp(36px,5vw,55px);
+    line-height: 1.15;
+    letter-spacing: -1.7px;
+    margin-bottom: 15px;
+}
+
+.hero h1 span {
+    background: linear-gradient(100deg,#7059ec,#a17af4);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.container {
+    width: min(1080px,92%);
+    margin: auto;
+    padding-bottom: 60px;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: stretch;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    padding: 25px;
+    box-shadow: 0 8px 35px rgba(40,35,90,.035);
+    transition: .3s;
+}
+
+.panel:hover {
+    box-shadow: 0 12px 40px rgba(40,35,90,.07);
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.panel-heading h3 {
+    font-family: Outfit;
+    font-size: 18px;
+}
+
+.panel-heading small {
+    color: #9998aa;
+    font-size: 11px;
+}
+
+.upload-area {
+    border: 2px dashed #d9d3f7;
+    border-radius: 15px;
+    min-height: 235px;
+    background: #faf9ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    padding: 25px;
+    transition: .3s;
+}
+
+.upload-area:hover,
+.upload-area.dragover {
+    border-color: var(--primary);
+    background: #f2efff;
+    transform: translateY(-2px);
+}
+
+.upload-symbol {
+    width: 65px;
+    height: 65px;
+    background: white;
+    border: 1px solid #eeeafd;
+    box-shadow: 0 5px 20px rgba(100,80,200,.09);
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    border-radius: 19px;
+    margin-bottom: 17px;
+}
+
+.upload-area h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.browse {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.formats {
+    margin-top: 17px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.formats span {
+    padding: 5px 10px;
+    background: #f5f4fa;
+    color: #88869a;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+#fileInput {
+    display: none;
+}
+
+.preview {
+    display: none;
+    margin-top: 18px;
+}
+
+.preview-image {
+    width: 100%;
+    height: 165px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #f7f6fa;
+    border: 1px solid var(--border);
+}
+
+.file-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    gap: 8px;
+}
+
+.file-name {
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.remove-btn {
+    border: none;
+    background: #fff0f0;
+    color: #e45c5c;
+    border-radius: 7px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.extract-btn {
+    width: 100%;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(110deg,#715be9,#5945d3);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 16px;
+    margin-top: 23px;
+    cursor: pointer;
+    box-shadow: 0 7px 17px rgba(101,80,220,.22);
+    transition: .25s;
+}
+
+.extract-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(101,80,220,.3);
+}
+
+.extract-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.secure-note {
+    text-align: center;
+    color: #aaa8b9;
+    font-size: 10px;
+    margin-top: 13px;
+}
+
+/* RESULTS */
+
+.result-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.result-count {
+    background: #eaf8f1;
+    color: #269c69;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    display: none;
+}
+
+.empty-result {
+    flex: 1;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #fbfaff;
+    border: 1px solid #f0eef8;
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 20px;
+    background: #f0edff;
+    display: grid;
+    place-items: center;
+    font-size: 27px;
+    margin-bottom: 17px;
+}
+
+.empty-result h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.empty-result p {
+    color: #aaa8b9;
+    font-size: 12px;
+    max-width: 230px;
+    line-height: 1.7;
+}
+
+.result-content {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+}
+
+.output {
+    flex: 1;
+    min-height: 270px;
+    width: 100%;
+    padding: 17px;
+    resize: vertical;
+    outline: none;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans',sans-serif;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #45445a;
+    background: #fdfcff;
+}
+
+.output:focus {
+    border-color: #a69bf0;
+}
+
+.result-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #e5e1f7;
+    background: #f6f4ff;
+    color: #6552d6;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    background: #eae6ff;
+}
+
+.status {
+    margin-top: 15px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--primary);
+    min-height: 18px;
+}
+
+.spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #ddd6ff;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 7px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 16px;
+    margin-top: 25px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.feature-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #f0edff;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.feature h4 {
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.feature p {
+    color: #aaa8b9;
+    font-size: 10px;
+}
+
+footer {
+    text-align: center;
+    color: #aaa8b9;
+    font-size: 11px;
+    padding: 25px;
+}
+
+@media(max-width:750px) {
+    header {
+        padding: 0 5%;
+    }
+
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding-top: 45px;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">✦</div>
+        Textify<span>AI</span>
+    </div>
+
+    <div class="header-right">
+        <div class="online-dot"></div>
+        Azure AI Connected
+    </div>
+</header>
+
+<section class="hero">
+
+    <div class="eyebrow">✧ INTELLIGENT TEXT RECOGNITION</div>
+
+    <h1>Turn Images into <span>Text.</span></h1>
+
+    <p>
+        Upload an image and let AI extract the text for you.
+        <br>Fast, simple and accurate text recognition.
+    </p>
+
+</section>
+
+<main class="container">
+
+    <div class="workspace">
+
+        <!-- UPLOAD PANEL -->
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h3>Upload Image</h3>
+                <small>STEP 01 / 02</small>
+            </div>
+
+            <label class="upload-area" id="dropArea" for="fileInput">
+
+                <div class="upload-symbol">📁</div>
+
+                <h4>Drop your image here</h4>
+
+                <p>or <span class="browse">browse files</span> from your device</p>
+
+                <div class="formats">
+                    <span>JPG</span>
+                    <span>PNG</span>
+                    <span>JPEG</span>
+                    <span>BMP</span>
+                    <span>TIFF</span>
+                </div>
+
+            </label>
+
+            <input type="file" id="fileInput"
+            accept=".jpg,.jpeg,.png,.bmp,.tiff">
+
+            <div class="preview" id="preview">
+
+                <img id="previewImage" class="preview-image">
+
+                <div class="file-info">
+                    <div class="file-name" id="fileName"></div>
+                    <button class="remove-btn" onclick="removeImage(event)">
+                        ✕ Remove
+                    </button>
+                </div>
+
+            </div>
+
+            <button class="extract-btn" id="extractBtn"
+            onclick="extractText()">
+                ✦ &nbsp; Extract Text with AI
+            </button>
+
+            <div class="secure-note">
+                Powered by Microsoft Azure Document Intelligence
+            </div>
+
+            <div class="status" id="status"></div>
+
+        </section>
+
+        <!-- RESULT PANEL -->
+
+        <section class="panel result-panel">
+
+            <div class="panel-heading">
+
+                <h3>Extracted Text</h3>
+
+                <span class="result-count" id="resultCount">
+                    COMPLETED
+                </span>
+
+            </div>
+
+            <div class="empty-result" id="emptyResult">
+
+                <div class="empty-icon">✧</div>
+
+                <h4>Your results will appear here</h4>
+
+                <p>
+                    Upload an image and click Extract Text
+                    to see your recognized content.
+                </p>
+
+            </div>
+
+            <div class="result-content" id="resultContent">
+
+                <textarea class="output" id="output"
+                placeholder="Extracted text will appear here..."></textarea>
+
+                <div class="result-actions">
+
+                    <button class="action-btn" onclick="copyText()">
+                        ▣ &nbsp; Copy Text
+                    </button>
+
+                    <button class="action-btn" onclick="downloadText()">
+                        ↓ &nbsp; Download TXT
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- FEATURES -->
+
+    <div class="features">
+
+        <div class="feature">
+            <div class="feature-icon">⚡</div>
+            <div>
+                <h4>Fast Extraction</h4>
+                <p>AI-powered text recognition</p>
+            </div>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">✧</div>
+            <div>
+                <h4>Smart Recognition</h4>
+                <p>Printed and handwritten text</p>
+            </div>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">↗</div>
+            <div>
+                <h4>Easy Export</h4>
+                <p>Copy or download results</p>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Textify AI · Intelligent OCR Workspace
+</footer>
+
+<script>
+
+// =======================================
+// AZURE CONFIGURATION
+// =======================================
+
+const AZURE_ENDPOINT =
+"https://mahadocumentaiservice.cognitiveservices.azure.com";
+
+const AZURE_KEY = "XXXX"; // Enter your key once here
+
+const API_VERSION = "2024-11-30";
+
+const MODEL = "prebuilt-read";
+
+
+// =======================================
+// FILE UPLOAD
+// =======================================
+
+let selectedFile = null;
+
+const fileInput = document.getElementById("fileInput");
+const dropArea = document.getElementById("dropArea");
+
+const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/bmp",
+    "image/tiff"
+];
+
+fileInput.addEventListener("change", function() {
+    handleFile(this.files[0]);
+});
+
+function handleFile(file) {
+
+    if (!file) return;
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Please select a JPG, PNG, BMP or TIFF image.");
+        return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+        alert("Please select an image smaller than 20 MB.");
+        return;
+    }
+
+    selectedFile = file;
+
+    document.getElementById("previewImage").src =
+        URL.createObjectURL(file);
+
+    document.getElementById("fileName").textContent =
+        file.name;
+
+    document.getElementById("preview").style.display = "block";
+
+    document.getElementById("emptyResult").style.display = "flex";
+    document.getElementById("resultContent").style.display = "none";
+    document.getElementById("resultCount").style.display = "none";
+
+    document.getElementById("status").textContent = "";
+
+}
+
+
+// =======================================
+// DRAG AND DROP
+// =======================================
+
+["dragenter", "dragover"].forEach(event => {
+
+    dropArea.addEventListener(event, e => {
+
+        e.preventDefault();
+        dropArea.classList.add("dragover");
+
+    });
+
+});
+
+["dragleave", "drop"].forEach(event => {
+
+    dropArea.addEventListener(event, e => {
+
+        e.preventDefault();
+        dropArea.classList.remove("dragover");
+
+    });
+
+});
+
+dropArea.addEventListener("drop", e => {
+
+    const file = e.dataTransfer.files[0];
+
+    handleFile(file);
+
+    if (file) {
+        fileInput.value = "";
+    }
+
+});
+
+
+// =======================================
+// REMOVE IMAGE
+// =======================================
+
+function removeImage(e) {
+
+    e.preventDefault();
+
+    selectedFile = null;
+
+    fileInput.value = "";
+
+    document.getElementById("preview").style.display = "none";
+
+    document.getElementById("previewImage").src = "";
+
+    document.getElementById("status").textContent = "";
+
+}
+
+
+// =======================================
+// IMAGE TO BASE64
+// =======================================
+
+function fileToBase64(file) {
+
+    return new Promise((resolve, reject) => {
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            resolve(reader.result.split(",")[1]);
+        };
+
+        reader.onerror = () => reject(
+            new Error("Unable to read image.")
+        );
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+
+// =======================================
+// AZURE OCR EXTRACTION
+// =======================================
+
+async function extractText() {
+
+    if (!selectedFile) {
+        alert("Please upload an image first.");
+        return;
+    }
+
+    if (AZURE_KEY === "XXX") {
+        alert("Please configure your Azure API key in the code.");
+        return;
+    }
+
+    const btn = document.getElementById("extractBtn");
+    const status = document.getElementById("status");
+
+    btn.disabled = true;
+
+    btn.innerHTML =
+        '<span class="spinner"></span> Processing Image...';
+
+    status.innerHTML =
+        '<span class="spinner"></span> Uploading image to Azure AI...';
+
+    document.getElementById("emptyResult").style.display = "flex";
+    document.getElementById("resultContent").style.display = "none";
+
+    try {
+
+        const base64 = await fileToBase64(selectedFile);
+
+        // Submit image to Azure
+
+        const analyzeURL =
+        `${AZURE_ENDPOINT}/documentintelligence/documentModels/${MODEL}:analyze?_overload=analyzeDocument&api-version=${API_VERSION}`;
+
+        const response = await fetch(analyzeURL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Ocp-Apim-Subscription-Key": AZURE_KEY
+            },
+
+            body: JSON.stringify({
+                base64Source: base64
+            })
+
+        });
+
+        if (!response.ok) {
+
+            const error = await response.text();
+
+            throw new Error(
+                `Azure API Error ${response.status}: ${error}`
+            );
+
+        }
+
+        const operationURL =
+            response.headers.get("Operation-Location");
+
+        if (!operationURL) {
+            throw new Error("Operation URL not received from Azure.");
+        }
+
+        // Poll until processing finishes
+
+        let result;
+
+        for (let i = 0; i < 60; i++) {
+
+            status.innerHTML =
+                '<span class="spinner"></span> AI is analyzing your image...';
+
+            await new Promise(resolve =>
+                setTimeout(resolve, 1000)
+            );
+
+            const poll = await fetch(operationURL, {
+
+                method: "GET",
+
+                headers: {
+                    "Ocp-Apim-Subscription-Key": AZURE_KEY
+                }
+
+            });
+
+            if (!poll.ok) {
+                throw new Error("Unable to fetch OCR results.");
+            }
+
+            result = await poll.json();
+
+            if (result.status === "succeeded") break;
+
+            if (result.status === "failed") {
+                throw new Error(
+                    result.error?.message || "OCR processing failed."
+                );
+            }
+
+        }
+
+        if (!result || result.status !== "succeeded") {
+            throw new Error("Processing timed out. Please try again.");
+        }
+
+        // Display results
+
+        const text =
+            result.analyzeResult?.content || "";
+
+        if (!text.trim()) {
+            throw new Error("No text detected in this image.");
+        }
+
+        document.getElementById("output").value = text;
+
+        document.getElementById("emptyResult").style.display = "none";
+
+        document.getElementById("resultContent").style.display = "flex";
+
+        document.getElementById("resultCount").style.display = "inline-block";
+
+        status.textContent = "✓ Text successfully extracted!";
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+        status.textContent = "✕ Extraction failed.";
+
+        alert(error.message +
+            "\n\nCheck your Azure key, endpoint and CORS configuration.");
+
+    }
+
+    finally {
+
+        btn.disabled = false;
+
+        btn.innerHTML = "✦ &nbsp; Extract Text with AI";
+
+    }
+
+}
+
+
+// =======================================
+// COPY TEXT
+// =======================================
+
+async function copyText() {
+
+    const text = document.getElementById("output").value;
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        alert("Text copied successfully!");
+
+    } catch {
+
+        const output = document.getElementById("output");
+
+        output.select();
+
+        document.execCommand("copy");
+
+        alert("Text copied!");
+
+    }
+
+}
+
+
+// =======================================
+// DOWNLOAD TEXT
+// =======================================
+
+function downloadText() {
+
+    const text = document.getElementById("output").value;
+
+    const blob = new Blob([text], {
+        type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Textify-Extracted-Text.txt";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+</script>
+
+</body>
+</html>
