@@ -1,0 +1,824 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>VisionLab | AI Image Classification</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6fb;
+      color: #172033;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #101827;
+      color: white;
+      padding: 22px 8%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .logo span {
+      color: #60a5fa;
+    }
+
+    .header-tag {
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .intro h1 {
+      font-size: 34px;
+      margin-bottom: 12px;
+      color: #101827;
+    }
+
+    .intro p {
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e5eaf2;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .subtext {
+      font-size: 13px;
+      color: #718096;
+      margin-bottom: 22px;
+    }
+
+    .upload-area {
+      border: 2px dashed #b9c8dd;
+      border-radius: 13px;
+      padding: 35px 15px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8faff;
+      transition: 0.2s;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .upload-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    .upload-area h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .upload-area p {
+      font-size: 13px;
+      color: #718096;
+    }
+
+    .browse {
+      display: inline-block;
+      color: #2563eb;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .preview-box {
+      display: none;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .preview-box img {
+      max-width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid #e5eaf2;
+    }
+
+    .file-name {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .classify-btn {
+      flex: 1;
+      background: #2563eb;
+      color: white;
+    }
+
+    .classify-btn:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .reset-btn {
+      background: #e9eef6;
+      color: #334155;
+    }
+
+    .reset-btn:hover {
+      background: #dbe4f0;
+    }
+
+    .status {
+      display: none;
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .status.loading {
+      display: block;
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+
+    .status.error {
+      display: block;
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .status.success {
+      display: block;
+      color: #166534;
+      background: #f0fdf4;
+    }
+
+    .result-empty {
+      text-align: center;
+      padding: 65px 15px;
+      color: #94a3b8;
+    }
+
+    .result-empty .empty-icon {
+      font-size: 45px;
+      margin-bottom: 15px;
+    }
+
+    .result-empty p {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .result-content {
+      display: none;
+    }
+
+    .best-result {
+      padding: 18px;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .best-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2563eb;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .best-name {
+      font-size: 25px;
+      font-weight: 700;
+      color: #172033;
+      overflow-wrap: anywhere;
+    }
+
+    .best-confidence {
+      color: #2563eb;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 7px;
+    }
+
+    .result-heading {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .prediction {
+      margin-bottom: 17px;
+    }
+
+    .prediction-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .prediction-name {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .prediction-score {
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .progress {
+      height: 9px;
+      background: #edf1f7;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: #2563eb;
+      border-radius: 20px;
+      transition: width 0.5s ease;
+    }
+
+    .api-note {
+      margin-top: 22px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #94a3b8;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 750px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .intro h1 {
+        font-size: 27px;
+      }
+
+      header {
+        padding: 18px 5%;
+      }
+
+      .header-tag {
+        display: none;
+      }
+
+      main {
+        margin-top: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">Vision<span>Lab</span></div>
+    <div class="header-tag">AI-Powered Image Classification</div>
+  </header>
+
+  <main>
+
+    <section class="intro">
+      <h1>Image Classification Studio</h1>
+      <p>
+        Upload an image and let AI identify its category.
+        View the predicted class and confidence scores instantly.
+      </p>
+    </section>
+
+    <section class="workspace">
+
+      <!-- LEFT: IMAGE UPLOAD -->
+      <div class="panel">
+
+        <h2>Upload Image</h2>
+        <p class="subtext">
+          Select an image from your device to begin classification.
+        </p>
+
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">📁</div>
+          <h3>Drag and drop your image here</h3>
+          <p>or</p>
+          <span class="browse">Browse Files</span>
+          <p style="margin-top:12px;">Supported formats: JPG, JPEG, PNG, BMP</p>
+        </div>
+
+        <input
+          type="file"
+          id="fileInput"
+          accept="image/jpeg,image/png,image/bmp"
+        >
+
+        <div class="preview-box" id="previewBox">
+          <img id="previewImage" alt="Selected image preview">
+          <div class="file-name" id="fileName"></div>
+        </div>
+
+        <div class="action-row">
+          <button
+            class="classify-btn"
+            id="classifyBtn"
+            disabled
+            onclick="classifyImage()"
+          >
+            Classify Image
+          </button>
+
+          <button class="reset-btn" onclick="resetApp()">
+            Reset
+          </button>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <p class="api-note">
+          Your image is sent to your configured Azure Custom Vision
+          prediction endpoint for classification.
+        </p>
+
+      </div>
+
+      <!-- RIGHT: CLASSIFICATION RESULTS -->
+      <div class="panel">
+
+        <h2>Classification Results</h2>
+        <p class="subtext">
+          AI prediction and confidence distribution.
+        </p>
+
+        <div class="result-empty" id="resultEmpty">
+          <div class="empty-icon">🔍</div>
+          <p>
+            No results yet.<br>
+            Upload an image and click
+            <strong>Classify Image</strong>.
+          </p>
+        </div>
+
+        <div class="result-content" id="resultContent">
+
+          <div class="best-result">
+            <div class="best-label">Best Prediction</div>
+            <div class="best-name" id="bestName">-</div>
+            <div class="best-confidence" id="bestConfidence">-</div>
+          </div>
+
+          <div class="result-heading">
+            All Prediction Scores
+          </div>
+
+          <div id="predictionList"></div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    VisionLab | AI Image Classification Application
+  </footer>
+
+  <script>
+    // ==========================================
+    // AZURE CUSTOM VISION CONFIGURATION
+    // ==========================================
+
+    const PREDICTION_URL =
+      "https://southcentralus.api.cognitive.microsoft.com/customvision/v3.0/Prediction/8123e7be-5007-444b-858d-5cb83e5d4e40/classify/iterations/Iteration1/image";
+
+    // Paste your Azure Prediction Key between the quotes.
+    // Keep this key out of public websites and repositories.
+    const PREDICTION_KEY = "b5ab8544a246464fbb4385d4588a8449";
+
+
+    // ==========================================
+    // ELEMENT REFERENCES
+    // ==========================================
+
+    const uploadArea = document.getElementById("uploadArea");
+    const fileInput = document.getElementById("fileInput");
+    const previewBox = document.getElementById("previewBox");
+    const previewImage = document.getElementById("previewImage");
+    const fileName = document.getElementById("fileName");
+    const classifyBtn = document.getElementById("classifyBtn");
+    const statusBox = document.getElementById("status");
+
+    let selectedFile = null;
+    let previewUrl = null;
+
+
+    // ==========================================
+    // FILE SELECTION
+    // ==========================================
+
+    uploadArea.addEventListener("click", () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+
+      if (file) {
+        handleFile(file);
+      }
+    });
+
+
+    // ==========================================
+    // DRAG AND DROP
+    // ==========================================
+
+    uploadArea.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      uploadArea.classList.add("dragover");
+    });
+
+    uploadArea.addEventListener("dragleave", () => {
+      uploadArea.classList.remove("dragover");
+    });
+
+    uploadArea.addEventListener("drop", (event) => {
+      event.preventDefault();
+      uploadArea.classList.remove("dragover");
+
+      const file = event.dataTransfer.files[0];
+
+      if (file) {
+        handleFile(file);
+      }
+    });
+
+
+    // ==========================================
+    // VALIDATE AND PREVIEW IMAGE
+    // ==========================================
+
+    function handleFile(file) {
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/bmp"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        showStatus(
+          "Please upload a JPG, JPEG, PNG, or BMP image.",
+          "error"
+        );
+        return;
+      }
+
+      if (file.size > 4 * 1024 * 1024) {
+        showStatus(
+          "The image is too large. Please select an image smaller than 4 MB.",
+          "error"
+        );
+        return;
+      }
+
+      selectedFile = file;
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      previewUrl = URL.createObjectURL(file);
+
+      previewImage.src = previewUrl;
+      fileName.textContent =
+        file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
+
+      previewBox.style.display = "block";
+      classifyBtn.disabled = false;
+
+      hideStatus();
+      clearResults();
+    }
+
+
+    // ==========================================
+    // CLASSIFY IMAGE USING AZURE
+    // ==========================================
+
+    async function classifyImage() {
+
+      if (!selectedFile) {
+        showStatus("Please select an image first.", "error");
+        return;
+      }
+
+      if (!PREDICTION_KEY || !PREDICTION_KEY.trim()) {
+  showStatus(
+    "Please add your Azure Prediction Key in the JavaScript configuration.",
+    "error"
+  );
+  return;
+}
+
+      classifyBtn.disabled = true;
+      classifyBtn.textContent = "Analyzing...";
+
+      showStatus(
+        "Uploading image to Azure Custom Vision. Please wait...",
+        "loading"
+      );
+
+      try {
+
+        // Azure Custom Vision image endpoint expects raw image bytes.
+        const response = await fetch(PREDICTION_URL, {
+          method: "POST",
+
+          headers: {
+            "Prediction-Key": PREDICTION_KEY,
+            "Content-Type": "application/octet-stream"
+          },
+
+          body: selectedFile
+        });
+
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error(
+            "Azure returned an unexpected response. HTTP status: " +
+            response.status
+          );
+        }
+
+        if (!response.ok) {
+          const azureMessage =
+            data.message ||
+            data.error?.message ||
+            JSON.stringify(data);
+
+          throw new Error(
+            "Azure API error (" + response.status + "): " +
+            azureMessage
+          );
+        }
+
+        if (
+          !data.predictions ||
+          !Array.isArray(data.predictions) ||
+          data.predictions.length === 0
+        ) {
+          throw new Error(
+            "No predictions returned. Check whether your Azure iteration is trained and published."
+          );
+        }
+
+        displayResults(data.predictions);
+
+        showStatus(
+          "Image classification completed successfully!",
+          "success"
+        );
+
+      } catch (error) {
+
+        console.error("Classification error:", error);
+
+        if (
+          error instanceof TypeError &&
+          /fetch/i.test(error.message)
+        ) {
+          showStatus(
+            "Could not reach Azure. This may be a CORS restriction or network issue. Try using a backend proxy if the browser blocks the request.",
+            "error"
+          );
+        } else {
+          showStatus(error.message, "error");
+        }
+
+      } finally {
+
+        classifyBtn.disabled = !selectedFile;
+        classifyBtn.textContent = "Classify Image";
+
+      }
+    }
+
+
+    // ==========================================
+    // DISPLAY PREDICTION RESULTS
+    // ==========================================
+
+    function displayResults(predictions) {
+
+      const sorted = [...predictions].sort(
+        (a, b) => b.probability - a.probability
+      );
+
+      const best = sorted[0];
+
+      document.getElementById("resultEmpty").style.display = "none";
+      document.getElementById("resultContent").style.display = "block";
+
+      document.getElementById("bestName").textContent =
+        best.tagName || "Unknown";
+
+      document.getElementById("bestConfidence").textContent =
+        (best.probability * 100).toFixed(2) + "% confidence";
+
+      const predictionList =
+        document.getElementById("predictionList");
+
+      predictionList.innerHTML = "";
+
+      sorted.forEach((prediction) => {
+
+        const percentage =
+          Math.max(0, Math.min(100, prediction.probability * 100));
+
+        const item = document.createElement("div");
+        item.className = "prediction";
+
+        const info = document.createElement("div");
+        info.className = "prediction-info";
+
+        const name = document.createElement("span");
+        name.className = "prediction-name";
+        name.textContent = prediction.tagName || "Unknown";
+
+        const score = document.createElement("span");
+        score.className = "prediction-score";
+        score.textContent = percentage.toFixed(2) + "%";
+
+        const progress = document.createElement("div");
+        progress.className = "progress";
+
+        const fill = document.createElement("div");
+        fill.className = "progress-fill";
+        fill.style.width = percentage + "%";
+
+        info.appendChild(name);
+        info.appendChild(score);
+        progress.appendChild(fill);
+        item.appendChild(info);
+        item.appendChild(progress);
+
+        predictionList.appendChild(item);
+
+      });
+    }
+
+
+    // ==========================================
+    // STATUS MESSAGE
+    // ==========================================
+
+    function showStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = "status " + type;
+    }
+
+    function hideStatus() {
+      statusBox.textContent = "";
+      statusBox.className = "status";
+    }
+
+
+    // ==========================================
+    // CLEAR RESULTS
+    // ==========================================
+
+    function clearResults() {
+
+      document.getElementById("resultEmpty").style.display = "block";
+
+      document.getElementById("resultContent").style.display = "none";
+
+      document.getElementById("predictionList").innerHTML = "";
+
+      document.getElementById("bestName").textContent = "-";
+
+      document.getElementById("bestConfidence").textContent = "-";
+    }
+
+
+    // ==========================================
+    // RESET APPLICATION
+    // ==========================================
+
+    function resetApp() {
+
+      selectedFile = null;
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+
+      fileInput.value = "";
+      previewImage.removeAttribute("src");
+      previewBox.style.display = "none";
+
+      classifyBtn.disabled = true;
+
+      hideStatus();
+      clearResults();
+
+    }
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,779 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisionAI | Object Detection</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #080d19;
+    --panel: #111a2b;
+    --panel2: #172238;
+    --accent: #8b5cf6;
+    --cyan: #22d3ee;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(148,163,184,.16);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Inter, sans-serif;
+    background:
+        radial-gradient(ellipse at 10% 0%, #26205a 0%, transparent 35%),
+        radial-gradient(ellipse at 95% 20%, #07364a 0%, transparent 30%),
+        var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 7%;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+}
+
+.status {
+    color: #4ade80;
+    font-size: 12px;
+    background: #123327;
+    border: 1px solid #286b4c;
+    padding: 8px 14px;
+    border-radius: 30px;
+}
+
+main {
+    max-width: 1150px;
+    margin: 55px auto;
+    padding: 0 22px;
+}
+
+.hero { text-align: center; margin-bottom: 38px; }
+
+.hero small {
+    color: var(--cyan);
+    letter-spacing: 3px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 5vw, 49px);
+    margin: 15px 0;
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    background: linear-gradient(90deg, #a78bfa, #22d3ee);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1.3fr .7fr;
+    gap: 22px;
+}
+
+.panel {
+    background: rgba(17,26,43,.92);
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    padding: 23px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.panel-heading h3 { font-size: 16px; }
+
+.panel-heading span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.upload-area {
+    min-height: 250px;
+    border: 2px dashed #46516b;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    cursor: pointer;
+    transition: .3s;
+    background: rgba(139,92,246,.035);
+}
+
+.upload-area:hover, .upload-area.drag {
+    border-color: var(--cyan);
+    background: rgba(34,211,238,.07);
+}
+
+.upload-icon { font-size: 43px; margin-bottom: 15px; }
+
+.upload-area h3 { font-size: 16px; margin-bottom: 8px; }
+
+.upload-area p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.upload-area strong { color: var(--cyan); }
+
+#fileInput { display: none; }
+
+.preview-wrapper {
+    position: relative;
+    display: none;
+    margin-top: 18px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #080d19;
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+#preview {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 460px;
+    margin: auto;
+}
+
+#overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.primary {
+    flex: 1;
+    color: white;
+    background: linear-gradient(110deg, #8b5cf6, #6366f1, #0891b2);
+}
+
+.primary:hover { transform: translateY(-2px); filter: brightness(1.15); }
+
+.primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.secondary {
+    color: #cbd5e1;
+    background: #263249;
+}
+
+.secondary:hover { background: #34445e; }
+
+.info-card {
+    padding: 17px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.info-card small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.info-card h2 {
+    font-size: 29px;
+    margin-top: 8px;
+}
+
+.info-card h2 span { color: var(--cyan); }
+
+#results {
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.result-item {
+    background: #1b2940;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+}
+
+.result-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.confidence { color: #4ade80; }
+
+.progress {
+    height: 6px;
+    background: #334155;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress div {
+    height: 100%;
+    background: linear-gradient(90deg, #8b5cf6, #22d3ee);
+    border-radius: 10px;
+}
+
+#message {
+    display: none;
+    padding: 13px;
+    border-radius: 10px;
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    padding: 35px 15px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media(max-width: 800px) {
+    .workspace { grid-template-columns: 1fr; }
+    main { margin-top: 35px; }
+    header { padding: 17px 5%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">◈</div>
+        Vision<span style="color:#22d3ee">AI</span>
+    </div>
+    <div class="status">● AI ENGINE READY</div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <small>POWERED BY AZURE CUSTOM VISION</small>
+        <h1>Intelligent <span>Object Detection</span></h1>
+        <p>
+            Upload an image and let artificial intelligence identify
+            and locate objects with precision.
+        </p>
+    </section>
+
+    <section class="workspace">
+
+        <!-- LEFT PANEL -->
+        <div class="panel">
+
+            <div class="panel-heading">
+                <h3>📸 Image Analysis</h3>
+                <span>IMAGE INPUT</span>
+            </div>
+
+            <label class="upload-area" id="dropArea" for="fileInput">
+                <div class="upload-icon">☁️</div>
+                <h3>Upload your image</h3>
+                <p>
+                    Drag and drop your image here<br>
+                    or <strong>Browse Files</strong>
+                </p>
+                <p style="margin-top:12px">JPG, JPEG, PNG, BMP · Max 4 MB</p>
+            </label>
+
+            <input type="file" id="fileInput"
+                   accept="image/jpeg,image/png,image/bmp,image/gif">
+
+            <div class="preview-wrapper" id="previewWrapper">
+                <img id="preview" alt="Uploaded image">
+                <canvas id="overlay"></canvas>
+            </div>
+
+            <div class="actions">
+                <button class="primary" id="detectBtn" disabled>
+                    ✨ Detect Objects
+                </button>
+                <button class="secondary" id="resetBtn">
+                    Reset
+                </button>
+            </div>
+
+            <div id="message"></div>
+
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="panel">
+
+            <div class="panel-heading">
+                <h3>📊 Detection Results</h3>
+                <span>LIVE OUTPUT</span>
+            </div>
+
+            <div class="info-card">
+                <small>OBJECTS DETECTED</small>
+                <h2><span id="objectCount">0</span></h2>
+            </div>
+
+            <div class="info-card">
+                <small>HIGHEST CONFIDENCE</small>
+                <h2><span id="highestConfidence">0%</span></h2>
+            </div>
+
+            <div class="panel-heading" style="margin-top:23px">
+                <h3>Identified Objects</h3>
+                <span>AI PREDICTIONS</span>
+            </div>
+
+            <div id="results">
+                <div class="empty">
+                    🔍<br><br>
+                    No objects detected yet.<br>
+                    Upload an image to begin.
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    VisionAI · Intelligent Object Detection System · Powered by Microsoft Azure
+</footer>
+
+<script>
+
+// ==========================================
+// 1. AZURE CONFIGURATION
+// ==========================================
+
+const API_URL =
+"https://southcentralus.api.cognitive.microsoft.com/customvision/v3.0/Prediction/f4cb0852-8300-49be-a02d-b3a80e0bb931/detect/iterations/Iteration1/image";
+
+const PREDICTION_KEY = "b5ab8544a246464fbb4385d4588a8449";
+
+// ==========================================
+// 2. HTML ELEMENTS
+// ==========================================
+
+const fileInput = document.getElementById("fileInput");
+const dropArea = document.getElementById("dropArea");
+const preview = document.getElementById("preview");
+const previewWrapper = document.getElementById("previewWrapper");
+const canvas = document.getElementById("overlay");
+const ctx = canvas.getContext("2d");
+
+const detectBtn = document.getElementById("detectBtn");
+const resetBtn = document.getElementById("resetBtn");
+const message = document.getElementById("message");
+const results = document.getElementById("results");
+
+let selectedFile = null;
+
+// ==========================================
+// 3. FILE UPLOAD
+// ==========================================
+
+fileInput.addEventListener("change", function(e) {
+    handleFile(e.target.files[0]);
+});
+
+function handleFile(file) {
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/bmp",
+        "image/gif"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        showMessage("Please upload a JPG, PNG, BMP or GIF image.", "error");
+        return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+        showMessage("Image size must be less than 4 MB.", "error");
+        return;
+    }
+
+    selectedFile = file;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        preview.onload = function() {
+            previewWrapper.style.display = "block";
+            dropArea.style.display = "none";
+
+            canvas.width = preview.clientWidth;
+            canvas.height = preview.clientHeight;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            detectBtn.disabled = false;
+
+            showMessage("Image uploaded successfully. Ready for detection.", "success");
+
+            resetResults();
+        };
+
+        preview.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// ==========================================
+// 4. DRAG AND DROP
+// ==========================================
+
+dropArea.addEventListener("dragover", function(e) {
+    e.preventDefault();
+    dropArea.classList.add("drag");
+});
+
+dropArea.addEventListener("dragleave", function() {
+    dropArea.classList.remove("drag");
+});
+
+dropArea.addEventListener("drop", function(e) {
+    e.preventDefault();
+    dropArea.classList.remove("drag");
+
+    const file = e.dataTransfer.files[0];
+    handleFile(file);
+});
+
+// ==========================================
+// 5. AZURE OBJECT DETECTION
+// ==========================================
+
+detectBtn.addEventListener("click", async function() {
+
+    if (!selectedFile) return;
+
+    if (!PREDICTION_KEY || PREDICTION_KEY === "XXXX") {
+        showMessage("Please enter your Azure Prediction Key in the JavaScript configuration.", "error");
+        return;
+    }
+
+    detectBtn.disabled = true;
+    detectBtn.textContent = "⏳ Analyzing Image...";
+
+    showMessage("Connecting to Azure AI and detecting objects...", "loading");
+
+    try {
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+
+            headers: {
+                "Prediction-Key": PREDICTION_KEY,
+                "Content-Type": "application/octet-stream"
+            },
+
+            body: selectedFile
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error("Azure API Error (" + response.status + "): " + errorText);
+        }
+
+        const data = await response.json();
+
+        console.log("Azure Detection Response:", data);
+
+        displayResults(data.predictions || []);
+
+        showMessage("Object detection completed successfully!", "success");
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Detection failed: " + error.message +
+            " Check your API key, published iteration and browser CORS settings.",
+            "error"
+        );
+
+    } finally {
+
+        detectBtn.disabled = false;
+        detectBtn.textContent = "✨ Detect Objects";
+
+    }
+
+});
+
+// ==========================================
+// 6. DISPLAY DETECTION RESULTS
+// ==========================================
+
+
+function displayResults(predictions) {
+
+    // Set confidence threshold to 80%
+    const THRESHOLD = 0.99;
+
+    // Display only predictions with 80% or higher confidence
+    const filtered = predictions
+        .filter(item => item.probability >= THRESHOLD)
+        .sort((a, b) => b.probability - a.probability);
+
+    document.getElementById("objectCount").textContent = filtered.length;
+
+    const highest = filtered.length
+        ? Math.round(filtered[0].probability * 100)
+        : 0;
+
+    document.getElementById("highestConfidence").textContent =
+        highest + "%";
+
+    results.innerHTML = "";
+
+    if (filtered.length === 0) {
+
+        results.innerHTML = `
+            <div class="empty">
+                No objects detected with 80% or higher confidence.<br>
+                Try another image or review your trained model.
+            </div>
+        `;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+    }
+
+    filtered.forEach((item, index) => {
+
+        const confidence = (item.probability * 100).toFixed(2);
+
+        const resultItem = document.createElement("div");
+        resultItem.className = "result-item";
+
+        const top = document.createElement("div");
+        top.className = "result-top";
+
+        const name = document.createElement("span");
+        name.textContent = (index + 1) + ". " + item.tagName;
+
+        const score = document.createElement("span");
+        score.className = "confidence";
+        score.textContent = confidence + "%";
+
+        top.append(name, score);
+
+        const progress = document.createElement("div");
+        progress.className = "progress";
+
+        const fill = document.createElement("div");
+        fill.style.width = confidence + "%";
+
+        progress.appendChild(fill);
+        resultItem.append(top, progress);
+        results.appendChild(resultItem);
+
+    });
+
+    // Draw bounding boxes only for predictions above 80%
+    drawBoundingBoxes(filtered);
+}
+
+
+// ==========================================
+// 7. DRAW BOUNDING BOXES
+// ==========================================
+
+function drawBoundingBoxes(predictions) {
+
+    const rect = preview.getBoundingClientRect();
+
+    // Canvas coordinates match the displayed image dimensions
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    predictions.forEach((item, index) => {
+
+        const box = item.boundingBox;
+
+        if (!box) return;
+
+        const x = box.left * canvas.width;
+        const y = box.top * canvas.height;
+        const width = box.width * canvas.width;
+        const height = box.height * canvas.height;
+
+        const label = item.tagName + " " +
+            (item.probability * 100).toFixed(0) + "%";
+
+        // Bounding rectangle
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, y, width, height);
+
+        // Label background
+        ctx.font = "bold 13px Arial";
+
+        const textWidth = ctx.measureText(label).width + 16;
+        const labelY = Math.max(0, y - 25);
+
+        ctx.fillStyle = "#0891b2";
+        ctx.fillRect(x, labelY, textWidth, 25);
+
+        // Label text
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(label, x + 8, labelY + 17);
+
+    });
+}
+
+// ==========================================
+// 8. RESET APPLICATION
+// ==========================================
+
+resetBtn.addEventListener("click", function() {
+
+    selectedFile = null;
+
+    fileInput.value = "";
+    preview.src = "";
+
+    previewWrapper.style.display = "none";
+    dropArea.style.display = "flex";
+
+    detectBtn.disabled = true;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    resetResults();
+
+    message.style.display = "none";
+
+});
+
+function resetResults() {
+
+    document.getElementById("objectCount").textContent = "0";
+    document.getElementById("highestConfidence").textContent = "0%";
+
+    results.innerHTML = `
+        <div class="empty">
+            🔍<br><br>
+            No objects detected yet.<br>
+            Upload an image to begin.
+        </div>
+    `;
+
+}
+
+// ==========================================
+// 9. STATUS MESSAGES
+// ==========================================
+
+function showMessage(text, type) {
+
+    message.style.display = "block";
+    message.textContent = text;
+
+    if (type === "success") {
+        message.style.background = "#123b30";
+        message.style.color = "#86efac";
+    }
+
+    else if (type === "error") {
+        message.style.background = "#481e2b";
+        message.style.color = "#fda4af";
+    }
+
+    else {
+        message.style.background = "#1e3151";
+        message.style.color = "#93c5fd";
+    }
+
+}
+
+</script>
+
+</body>
+</html>
