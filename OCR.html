@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuScan AI - Smart Text Extractor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f3f5fb;
+            color: #20243a;
+        }
+
+        header {
+            background: #ffffff;
+            padding: 20px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 15px #0000000a;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #6254e8;
+        }
+
+        .logo span {
+            color: #20243a;
+        }
+
+        .header-tag {
+            background: #eeecff;
+            color: #6254e8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 45px 15px 25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(28px, 5vw, 42px);
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            color: #6254e8;
+        }
+
+        .hero p {
+            color: #777b90;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 15px auto 60px;
+            padding: 0 18px;
+        }
+
+        .workspace {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 10px 40px #20243a0b;
+        }
+
+        .upload-area {
+            border: 2px dashed #c9c4fa;
+            border-radius: 16px;
+            padding: 35px 15px;
+            text-align: center;
+            background: #fafaff;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .upload-area:hover {
+            background: #f1efff;
+            border-color: #6254e8;
+        }
+
+        .upload-icon {
+            font-size: 43px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area h3 {
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .upload-area p {
+            font-size: 13px;
+            color: #898b9d;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: .9;
+        }
+
+        .primary {
+            background: #6254e8;
+            color: white;
+        }
+
+        .secondary {
+            background: #eeecff;
+            color: #6254e8;
+        }
+
+        .success {
+            background: #e4f8ed;
+            color: #18834d;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .preview {
+            display: none;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            object-fit: contain;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #777b90;
+        }
+
+        .extract-btn {
+            display: block;
+            width: 100%;
+            margin-top: 22px;
+            padding: 16px;
+            font-size: 16px;
+        }
+
+        .status {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f0efff;
+            color: #6254e8;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #d5d0ff;
+            border-top-color: #6254e8;
+            border-radius: 50%;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .result-heading h2 {
+            font-size: 21px;
+        }
+
+        .result-card {
+            background: #fafaff;
+            border: 1px solid #ecebfa;
+            border-radius: 13px;
+            padding: 20px;
+            margin-bottom: 17px;
+        }
+
+        .result-card h3 {
+            font-size: 15px;
+            margin-bottom: 13px;
+            color: #6254e8;
+        }
+
+        #extractedText {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 14px;
+            color: #44485c;
+            overflow-wrap: anywhere;
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .field {
+            background: white;
+            padding: 13px;
+            border-radius: 9px;
+            border: 1px solid #eee;
+            overflow-wrap: anywhere;
+        }
+
+        .field strong {
+            display: block;
+            font-size: 12px;
+            color: #88889b;
+            margin-bottom: 7px;
+        }
+
+        .field span {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 13px;
+        }
+
+        td,
+        th {
+            border: 1px solid #e7e5f5;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #eeecff;
+            color: #5145c9;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #9294a5;
+            font-size: 12px;
+        }
+
+        @media(max-width:600px) {
+            header {
+                padding: 16px 5%;
+            }
+
+            .workspace {
+                padding: 17px;
+            }
+
+            .hero {
+                padding-top: 35px;
+            }
+
+            .actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">✦ DocuScan <span>AI</span></div>
+        <div class="header-tag">POWERED BY AZURE AI</div>
+    </header>
+
+    <section class="hero">
+        <h1>Extract Text with <span>AI</span></h1>
+        <p>Upload a document or capture a photo.<br>
+            Let artificial intelligence extract the information for you.</p>
+    </section>
+
+    <main class="container">
+        <div class="workspace">
+
+            <label class="upload-area" for="fileInput">
+                <div class="upload-icon">📄</div>
+                <h3>Upload Your Document</h3>
+                <p>Click here or drag and drop an image</p>
+                <p style="margin-top:8px">JPG, JPEG, PNG, BMP, TIFF</p>
+            </label>
+
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/bmp,image/tiff,image/webp">
+
+            <div class="actions">
+                <button class="secondary" id="cameraBtn">📷 Capture Photo</button>
+                <button class="secondary" id="chooseBtn">📁 Choose Image</button>
+            </div>
+
+            <div class="preview" id="preview">
+                <img id="previewImage" alt="Selected document">
+                <div class="file-name" id="fileName"></div>
+                <div class="actions">
+                    <button class="secondary" id="removeBtn">✕ Remove Image</button>
+                </div>
+            </div>
+
+            <button class="primary extract-btn" id="extractBtn" disabled>
+                ✨ Extract Information
+            </button>
+
+            <div class="status" id="status"></div>
+
+            <section class="results" id="results">
+
+                <div class="result-heading">
+                    <h2>📋 Extraction Results</h2>
+                    <div class="actions" style="margin:0">
+                        <button class="secondary" id="copyBtn">📋 Copy</button>
+                        <button class="success" id="downloadBtn">⬇ Download</button>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <h3>Extracted Text</h3>
+                    <div id="extractedText"></div>
+                </div>
+
+                <div class="result-card" id="fieldsCard" style="display:none">
+                    <h3>Detected Key-Value Information</h3>
+                    <div class="fields" id="fields"></div>
+                </div>
+
+                <div class="result-card" id="tablesCard" style="display:none">
+                    <h3>Detected Tables</h3>
+                    <div id="tables"></div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        DocuScan AI © 2026 | Powered by Microsoft Azure Document Intelligence
+    </footer>
+
+    <script>
+
+        // ========================================
+        // 1. AZURE CONFIGURATION
+        // ========================================
+
+        const AZURE_ENDPOINT =
+            "https://mahadocumentaiservice.cognitiveservices.azure.com";
+
+        const AZURE_KEY = "YOUR_AZURE_KEY";
+
+        const API_VERSION = "2024-11-30";
+        const MODEL_ID = "prebuilt-layout";
+
+        // ========================================
+        // 2. HTML ELEMENTS
+        // ========================================
+
+        const fileInput = document.getElementById("fileInput");
+        const preview = document.getElementById("preview");
+        const previewImage = document.getElementById("previewImage");
+        const fileName = document.getElementById("fileName");
+        const extractBtn = document.getElementById("extractBtn");
+        const statusBox = document.getElementById("status");
+        const results = document.getElementById("results");
+
+        let selectedFile = null;
+        let extractedContent = "";
+
+        // ========================================
+        // 3. FILE UPLOAD
+        // ========================================
+
+        document.getElementById("chooseBtn").onclick = () => {
+            fileInput.removeAttribute("capture");
+            fileInput.click();
+        };
+
+        document.getElementById("cameraBtn").onclick = () => {
+            fileInput.setAttribute("capture", "environment");
+            fileInput.click();
+        };
+
+        fileInput.addEventListener("change", function () {
+            const file = this.files[0];
+            if (file) loadFile(file);
+        });
+
+        function loadFile(file) {
+
+            const supported = [
+                "image/jpeg",
+                "image/png",
+                "image/bmp",
+                "image/tiff"
+            ];
+
+            if (!supported.includes(file.type)) {
+                alert("Please select a JPG, PNG, BMP or TIFF image.");
+                return;
+            }
+
+            if (file.size > 20 * 1024 * 1024) {
+                alert("Image must be smaller than 20 MB.");
+                return;
+            }
+
+            selectedFile = file;
+
+            preview.style.display = "block";
+            previewImage.src = URL.createObjectURL(file);
+            fileName.textContent = file.name;
+
+            extractBtn.disabled = false;
+            results.style.display = "none";
+            statusBox.style.display = "none";
+        }
+
+        document.getElementById("removeBtn").onclick = () => {
+            selectedFile = null;
+            fileInput.value = "";
+            preview.style.display = "none";
+            extractBtn.disabled = true;
+            results.style.display = "none";
+            statusBox.style.display = "none";
+        };
+
+        // ========================================
+        // 4. DRAG AND DROP
+        // ========================================
+
+        const uploadArea = document.querySelector(".upload-area");
+
+        uploadArea.addEventListener("dragover", e => {
+            e.preventDefault();
+            uploadArea.style.background = "#eeecff";
+        });
+
+        uploadArea.addEventListener("dragleave", () => {
+            uploadArea.style.background = "#fafaff";
+        });
+
+        uploadArea.addEventListener("drop", e => {
+            e.preventDefault();
+            uploadArea.style.background = "#fafaff";
+
+            const file = e.dataTransfer.files[0];
+            if (file) loadFile(file);
+        });
+
+        // ========================================
+        // 5. AZURE DOCUMENT INTELLIGENCE
+        // ========================================
+
+        extractBtn.onclick = async function () {
+
+            if (!selectedFile) return;
+
+            if (!AZURE_KEY ||
+                AZURE_KEY === "PASTE_YOUR_AZURE_KEY_HERE") {
+                alert("Please add your Azure API key in the code.");
+                return;
+            }
+
+            extractBtn.disabled = true;
+            results.style.display = "none";
+
+            showStatus("Uploading image to Azure AI...");
+
+            try {
+
+                const analyzeURL =
+                    `${AZURE_ENDPOINT}/documentintelligence/documentModels/${MODEL_ID}:analyze?api-version=${API_VERSION}&features=keyValuePairs`;
+
+                // Send image to Azure
+
+                const response = await fetch(analyzeURL, {
+                    method: "POST",
+                    headers: {
+                        "Ocp-Apim-Subscription-Key": AZURE_KEY,
+                        "Content-Type": selectedFile.type
+                    },
+                    body: selectedFile
+                });
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(error);
+                }
+
+                const operationURL =
+                    response.headers.get("Operation-Location");
+
+                if (!operationURL) {
+                    throw new Error("Azure did not return an operation URL.");
+                }
+
+                showStatus("AI is analyzing your document...");
+
+                // Wait for Azure processing
+
+                let data;
+                let attempts = 0;
+
+                while (attempts < 60) {
+
+                    await new Promise(resolve =>
+                        setTimeout(resolve, 1500)
+                    );
+
+                    const resultResponse = await fetch(operationURL, {
+                        headers: {
+                            "Ocp-Apim-Subscription-Key": AZURE_KEY
+                        }
+                    });
+
+                    if (!resultResponse.ok) {
+                        throw new Error(await resultResponse.text());
+                    }
+
+                    data = await resultResponse.json();
+
+                    if (data.status === "succeeded") break;
+
+                    if (data.status === "failed") {
+                        throw new Error(
+                            data.error?.message || "Document analysis failed."
+                        );
+                    }
+
+                    attempts++;
+                }
+
+                if (!data || data.status !== "succeeded") {
+                    throw new Error("Processing timed out. Please try again.");
+                }
+
+                displayResults(data.analyzeResult);
+
+                showStatus("✓ Information extracted successfully!");
+
+            } catch (error) {
+
+                console.error(error);
+
+                showStatus(
+                    "Error: " + error.message,
+                    true
+                );
+
+            } finally {
+                extractBtn.disabled = false;
+            }
+        };
+
+        // ========================================
+        // 6. DISPLAY RESULTS
+        // ========================================
+
+        function displayResults(result) {
+
+            results.style.display = "block";
+
+            // Extracted text
+
+            const content = result.content || "No text detected.";
+
+            extractedContent = content;
+
+            document.getElementById("extractedText").textContent =
+                content;
+
+            // Key-value pairs
+
+            const keyValues = result.keyValuePairs || [];
+            const fields = document.getElementById("fields");
+            const fieldsCard = document.getElementById("fieldsCard");
+
+            fields.innerHTML = "";
+
+            if (keyValues.length > 0) {
+
+                fieldsCard.style.display = "block";
+
+                keyValues.forEach(item => {
+
+                    const key = item.key?.content || "Field";
+                    const value = item.value?.content || "Not detected";
+
+                    const div = document.createElement("div");
+                    div.className = "field";
+
+                    const strong = document.createElement("strong");
+                    strong.textContent = key;
+
+                    const span = document.createElement("span");
+                    span.textContent = value;
+
+                    div.append(strong, span);
+                    fields.appendChild(div);
+                });
+
+            } else {
+                fieldsCard.style.display = "none";
+            }
+
+            // Detected tables
+
+            const detectedTables = result.tables || [];
+            const tablesContainer = document.getElementById("tables");
+            const tablesCard = document.getElementById("tablesCard");
+
+            tablesContainer.innerHTML = "";
+
+            if (detectedTables.length > 0) {
+
+                tablesCard.style.display = "block";
+
+                detectedTables.forEach(table => {
+
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "table-wrap";
+
+                    const htmlTable = document.createElement("table");
+                    const tbody = document.createElement("tbody");
+
+                    const grid = Array.from(
+                        {length: table.rowCount},
+                        () => Array(table.columnCount).fill("")
+                    );
+
+                    (table.cells || []).forEach(cell => {
+                        grid[cell.rowIndex][cell.columnIndex] =
+                            cell.content || "";
+                    });
+
+                    grid.forEach((row, index) => {
+
+                        const tr = document.createElement("tr");
+
+                        row.forEach(value => {
+                            const cell = document.createElement(
+                                index === 0 ? "th" : "td"
+                            );
+                            cell.textContent = value;
+                            tr.appendChild(cell);
+                        });
+
+                        tbody.appendChild(tr);
+                    });
+
+                    htmlTable.appendChild(tbody);
+                    wrapper.appendChild(htmlTable);
+                    tablesContainer.appendChild(wrapper);
+                });
+
+            } else {
+                tablesCard.style.display = "none";
+            }
+
+            results.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+        // ========================================
+        // 7. STATUS
+        // ========================================
+
+        function showStatus(message, error = false) {
+
+            statusBox.style.display = "block";
+
+            statusBox.style.background =
+                error ? "#fff0f0" : "#f0efff";
+
+            statusBox.style.color =
+                error ? "#c0392b" : "#6254e8";
+
+            statusBox.textContent = message;
+        }
+
+        // ========================================
+        // 8. COPY RESULTS
+        // ========================================
+
+        document.getElementById("copyBtn").onclick = async () => {
+
+            try {
+                await navigator.clipboard.writeText(extractedContent);
+                alert("Extracted text copied successfully!");
+            } catch {
+                alert("Copy failed. Please select and copy the text manually.");
+            }
+        };
+
+        // ========================================
+        // 9. DOWNLOAD RESULTS
+        // ========================================
+
+        document.getElementById("downloadBtn").onclick = () => {
+
+            const blob = new Blob(
+                [extractedContent],
+                {type: "text/plain;charset=utf-8"}
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "Extracted_Information.txt";
+            link.click();
+
+            URL.revokeObjectURL(url);
+        };
+
+    </script>
+
+</body>
+
+</html>
