@@ -1,5 +1,5 @@
 Hello Everyone...
-This is how i learn to Git in first class.
+This is how i learn Git in first class.
 
 -------------------------------------------------------------------------------------------------------
 
