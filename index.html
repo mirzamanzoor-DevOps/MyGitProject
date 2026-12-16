@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Click Challenge</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #09091a;
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+}
+
+h1 {
+    color: #00f7ff;
+    text-shadow: 0 0 15px #00f7ff;
+    margin-top: 35px;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    margin: 25px;
+    font-size: 20px;
+}
+
+.game {
+    width: 90%;
+    max-width: 650px;
+    height: 400px;
+    margin: auto;
+    background: #15152d;
+    border: 2px solid #29295b;
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.target {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #00f7ff;
+    box-shadow: 0 0 20px #00f7ff;
+    position: absolute;
+    cursor: pointer;
+    display: none;
+    transition: transform 0.1s;
+}
+
+.target:hover {
+    transform: scale(1.2);
+}
+
+button {
+    background: #00f7ff;
+    border: none;
+    padding: 13px 30px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 20px;
+}
+
+button:hover {
+    background: white;
+    box-shadow: 0 0 20px #00f7ff;
+}
+
+#message {
+    color: #00f7ff;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚡ NEON CLICK CHALLENGE</h1>
+<p>Click as many glowing targets as possible!</p>
+
+<div class="stats">
+    <div>Score: <span id="score">0</span></div>
+    <div>Time: <span id="time">30</span>s</div>
+</div>
+
+<div class="game" id="game">
+    <div class="target" id="target"></div>
+</div>
+
+<button onclick="startGame()">START GAME</button>
+
+<p id="message">Ready to test your reflexes?</p>
+
+<script>
+let score = 0;
+let time = 30;
+let timer;
+let playing = false;
+
+const target = document.getElementById("target");
+const game = document.getElementById("game");
+
+function moveTarget() {
+    const maxX = game.clientWidth - 48;
+    const maxY = game.clientHeight - 48;
+
+    target.style.left = Math.random() * maxX + "px";
+    target.style.top = Math.random() * maxY + "px";
+}
+
+function startGame() {
+    clearInterval(timer);
+
+    score = 0;
+    time = 30;
+    playing = true;
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("time").textContent = time;
+    document.getElementById("message").textContent = "GO! GO! GO!";
+
+    target.style.display = "block";
+    moveTarget();
+
+    timer = setInterval(() => {
+        time--;
+        document.getElementById("time").textContent = time;
+
+        if (time <= 0) {
+            endGame();
+        }
+    }, 1000);
+}
+
+target.addEventListener("click", () => {
+    if (!playing) return;
+
+    score++;
+    document.getElementById("score").textContent = score;
+    moveTarget();
+});
+
+function endGame() {
+    playing = false;
+    clearInterval(timer);
+    target.style.display = "none";
+
+    document.getElementById("message").textContent =
+        "🏆 Game Over! Your final score: " + score;
+}
+</script>
+
+</body>
+</html>
