@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Object Detection System</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+
+    header {
+        background: #172554;
+        color: white;
+        text-align: center;
+        padding: 25px;
+    }
+
+    header h1 {
+        margin: 0;
+    }
+
+    .container {
+        max-width: 650px;
+        margin: 40px auto;
+        padding: 25px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px #0001;
+    }
+
+    .upload-box {
+        border: 2px dashed #94a3b8;
+        padding: 30px;
+        text-align: center;
+        border-radius: 10px;
+        background: #f8fafc;
+    }
+
+    input {
+        margin-top: 15px;
+    }
+
+    button {
+        background: #2563eb;
+        color: white;
+        padding: 13px 25px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    #preview {
+        display: none;
+        max-width: 100%;
+        max-height: 300px;
+        margin: 20px auto;
+        border-radius: 8px;
+    }
+
+    #result {
+        display: none;
+        margin-top: 25px;
+        padding: 20px;
+        background: #eff6ff;
+        border-radius: 8px;
+    }
+
+    .prediction {
+        background: white;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 6px;
+        border-left: 4px solid #2563eb;
+    }
+
+    footer {
+        text-align: center;
+        padding: 20px;
+        color: #64748b;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI Object Detection System</h1>
+    <p>Object Identification Using Azure AI</p>
+</header>
+
+<div class="container">
+
+    <h2>Upload Image</h2>
+
+    <div class="upload-box">
+        <p>Select an image to identify objects</p>
+        <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <img id="preview" alt="Image Preview">
+
+    <button id="detectBtn" onclick="detectObjects()">
+        Identify Objects
+    </button>
+
+    <div id="result">
+        <h2>Detection Results</h2>
+        <div id="predictions"></div>
+    </div>
+
+</div>
+
+<footer>
+    AI Object Detection | Powered by Azure
+</footer>
+
+<script>
+
+// ===================================
+// AZURE CONFIGURATION
+// ===================================
+
+const AZURE_ENDPOINT = "YOUR_AZURE_ENDPOINT";
+const AZURE_API_KEY = "YOUR_AZURE_API_KEY";
+
+// ===================================
+// IMAGE UPLOAD AND PREVIEW
+// ===================================
+
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+
+imageInput.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image.");
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+
+    document.getElementById("result").style.display = "none";
+});
+
+// ===================================
+// OBJECT IDENTIFICATION
+// ===================================
+
+async function detectObjects() {
+
+    const file = imageInput.files[0];
+
+    if (!file) {
+        alert("Please upload an image first!");
+        return;
+    }
+
+    const button = document.getElementById("detectBtn");
+    const result = document.getElementById("result");
+    const predictionsDiv = document.getElementById("predictions");
+
+    button.disabled = true;
+    button.textContent = "Identifying Objects...";
+
+    result.style.display = "block";
+    predictionsDiv.textContent = "Analyzing image...";
+
+    try {
+
+        // Send image to Azure Custom Vision
+
+        const response = await fetch(AZURE_ENDPOINT, {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/octet-stream",
+                "Prediction-Key": AZURE_API_KEY
+            },
+
+            body: file
+        });
+
+        if (!response.ok) {
+            throw new Error("Azure API Error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        // Get predictions
+
+        const predictions = data.predictions;
+
+        if (!Array.isArray(predictions) || predictions.length === 0) {
+            throw new Error("No objects identified.");
+        }
+
+        // Sort by confidence percentage
+
+        predictions.sort((a, b) =>
+            b.probability - a.probability
+        );
+
+        predictionsDiv.innerHTML = "";
+
+        // Display all predictions
+
+        predictions.forEach(item => {
+
+            const confidence =
+                (item.probability * 100).toFixed(2);
+
+            const div = document.createElement("div");
+
+            div.className = "prediction";
+
+            const title = document.createElement("strong");
+            title.textContent = item.tagName;
+
+            const percentage = document.createElement("p");
+            percentage.textContent =
+                "Confidence: " + confidence + "%";
+
+            div.appendChild(title);
+            div.appendChild(percentage);
+
+            predictionsDiv.appendChild(div);
+
+        });
+
+    } catch (error) {
+
+        predictionsDiv.textContent =
+            "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Identify Objects";
+
+    }
+}
+
+</script>
+
+</body>
+</html>
