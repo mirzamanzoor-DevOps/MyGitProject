@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble Shooter</title>
+
+<style>
+body {
+    margin: 0;
+    background: #101b3d;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+
+h1 {
+    color: #ffda44;
+}
+
+.info {
+    font-size: 20px;
+    margin: 10px;
+}
+
+canvas {
+    display: block;
+    margin: auto;
+    width: min(95vw, 420px);
+    height: auto;
+    background: linear-gradient(#172c59,#07132e);
+    border: 3px solid white;
+    border-radius: 12px;
+    touch-action: none;
+}
+
+button {
+    margin: 15px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 20px;
+    background: #ffda44;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎯 Bubble Shooter</h1>
+
+<div class="info">
+Score: <span id="score">0</span>
+</div>
+
+<canvas id="game" width="420" height="600"></canvas>
+
+<h3 id="message">Aim and click to shoot!</h3>
+
+<button onclick="restart()">RESTART GAME</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreBox = document.getElementById("score");
+const message = document.getElementById("message");
+
+const R = 17;
+const STEP = 35;
+const colors = ["#ff3b5c","#20df9f","#399cff","#ffbd35","#bd65ff"];
+
+let bubbles = [];
+let score = 0;
+let currentColor;
+let nextColor;
+let projectile = null;
+let aim = {x:210,y:200};
+let running = true;
+
+function randomColor() {
+    return colors[Math.floor(Math.random()*colors.length)];
+}
+
+function createBubble(x,y,color) {
+    return {x,y,color,r:R};
+}
+
+function restart() {
+    bubbles = [];
+    score = 0;
+    running = true;
+    projectile = null;
+
+    for(let row=0;row<6;row++) {
+        for(let col=0;col<12;col++) {
+            let x = 20 + col*35 + (row%2)*17.5;
+            bubbles.push(createBubble(x,25+row*35,randomColor()));
+        }
+    }
+
+    currentColor = randomColor();
+    nextColor = randomColor();
+
+    scoreBox.textContent = score;
+    message.textContent = "Aim and click to shoot!";
+    draw();
+}
+
+function drawBubble(b) {
+    let g = ctx.createRadialGradient(
+        b.x-6,b.y-7,2,b.x,b.y,R
+    );
+
+    g.addColorStop(0,"white");
+    g.addColorStop(0.25,b.color);
+    g.addColorStop(1,"#333");
+
+    ctx.beginPath();
+    ctx.arc(b.x,b.y,R,0,Math.PI*2);
+    ctx.fillStyle=g;
+    ctx.fill();
+
+    ctx.strokeStyle="white";
+    ctx.stroke();
+}
+
+function draw() {
+    ctx.clearRect(0,0,420,600);
+
+    bubbles.forEach(drawBubble);
+
+    // Aim guide
+    if(running && !projectile) {
+        ctx.setLineDash([5,6]);
+        ctx.beginPath();
+        ctx.moveTo(210,550);
+        ctx.lineTo(aim.x,aim.y);
+        ctx.strokeStyle="white";
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    // Shooter
+    drawBubble({
+        x:210,y:550,color:currentColor
+    });
+
+    // Next bubble
+    ctx.fillStyle=nextColor;
+    ctx.beginPath();
+    ctx.arc(350,550,12,0,Math.PI*2);
+    ctx.fill();
+
+    if(projectile) drawBubble(projectile);
+}
+
+function getNeighbors(b) {
+    return bubbles.filter(o =>
+        Math.hypot(o.x-b.x,o.y-b.y)<STEP+2
+    );
+}
+
+function findMatches(start) {
+    let group=[];
+    let visited=new Set();
+    let stack=[start];
+
+    while(stack.length) {
+        let b=stack.pop();
+
+        if(visited.has(b)) continue;
+        visited.add(b);
+
+        if(b.color!==start.color) continue;
+
+        group.push(b);
+
+        getNeighbors(b).forEach(n=>{
+            if(!visited.has(n)) stack.push(n);
+        });
+    }
+
+    return group;
+}
+
+function removeFloating() {
+    let connected=new Set();
+    let stack=bubbles.filter(b=>b.y<=25+R);
+
+    while(stack.length) {
+        let b=stack.pop();
+
+        if(connected.has(b)) continue;
+        connected.add(b);
+
+        getNeighbors(b).forEach(n=>{
+            if(!connected.has(n)) stack.push(n);
+        });
+    }
+
+    let oldLength=bubbles.length;
+    bubbles=bubbles.filter(b=>connected.has(b));
+    score+=(oldLength-bubbles.length)*10;
+}
+
+function placeBubble() {
+    let p=createBubble(projectile.x,projectile.y,projectile.color);
+    bubbles.push(p);
+
+    let matches=findMatches(p);
+
+    if(matches.length>=3) {
+        bubbles=bubbles.filter(b=>!matches.includes(b));
+        score+=matches.length*10;
+        removeFloating();
+    }
+
+    scoreBox.textContent=score;
+    projectile=null;
+
+    if(bubbles.length===0) {
+        running=false;
+        message.textContent="🎉 YOU WIN!";
+        return;
+    }
+
+    if(bubbles.some(b=>b.y>=455)) {
+        running=false;
+        message.textContent="GAME OVER! Press Restart.";
+        return;
+    }
+
+    currentColor=nextColor;
+    nextColor=randomColor();
+}
+
+function shoot() {
+    if(!running || projectile) return;
+
+    let dx=aim.x-210;
+    let dy=aim.y-550;
+
+    let length=Math.hypot(dx,dy);
+
+    if(dy>=-10) return;
+
+    projectile={
+        x:210,
+        y:550,
+        dx:dx/length*9,
+        dy:dy/length*9,
+        color:currentColor
+    };
+}
+
+function update() {
+    if(projectile && running) {
+        projectile.x+=projectile.dx;
+        projectile.y+=projectile.dy;
+
+        if(projectile.x<=R || projectile.x>=420-R) {
+            projectile.dx*=-1;
+            projectile.x=Math.max(R,Math.min(420-R,projectile.x));
+        }
+
+        let hit=projectile.y<=R ||
+            bubbles.some(b=>
+                Math.hypot(projectile.x-b.x,projectile.y-b.y)<STEP-2
+            );
+
+        if(hit) {
+            placeBubble();
+        }
+    }
+
+    draw();
+    requestAnimationFrame(update);
+}
+
+function updateAim(e) {
+    let rect=canvas.getBoundingClientRect();
+
+    aim.x=(e.clientX-rect.left)*420/rect.width;
+    aim.y=(e.clientY-rect.top)*600/rect.height;
+
+    if(aim.y>500) aim.y=450;
+    draw();
+}
+
+canvas.addEventListener("pointermove",updateAim);
+
+canvas.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    updateAim(e);
+    shoot();
+});
+
+restart();
+update();
+
+</script>
+</body>
+</html>
