@@ -1,1 +1,72 @@
-Hello Everyon...
+Hello Everyone...
+This is how i learn to Git in first class.
+
+________________________________________________________________
+
+
+C:\Users\HP>Create folder D:\GitDemoNew
+'Create' is not recognized as an internal or external command,
+operable program or batch file.
+
+C:\Users\HP>git --version
+git version 2.56.1.windows.2
+
+C:\Users\HP>d:
+
+D:\>cd GitDemo
+
+D:\gitdemo>dir
+ Volume in drive D is Personal
+ Volume Serial Number is 7CDB-ABE7
+
+ Directory of D:\gitdemo
+
+15-12-2026  03.43 PM    <DIR>          .
+               0 File(s)              0 bytes
+               1 Dir(s)  156,696,911,872 bytes free
+
+D:\gitdemo>git init
+Initialized empty Git repository in D:/gitdemo/.git/
+
+D:\gitdemo>git init
+Reinitialized existing Git repository in D:/gitdemo/.git/
+
+D:\gitdemo>git config user.name "Rajini"
+
+D:\gitdemo>git config user.email "rajini001@gmail.com"
+
+D:\gitdemo>git remote add origin https://github.com/mirzamanzoor-DevOps/NewRepoForStudents
+
+D:\gitdemo>git remote add origin https://github.com/mirzamanzoor-DevOps/MyGitProject
+error: remote origin already exists.
+
+D:\gitdemo>git remote remove origin
+
+D:\gitdemo>git remote add origin https://github.com/mirzamanzoor-DevOps/MyGitProject
+
+D:\gitdemo>git remote set-url origin https://github.com/mirzamanzoor-DevOps/MyGitProject
+
+D:\gitdemo>git add .
+
+D:\gitdemo>git commit -m "Initial Commit"
+[master (root-commit) 6cf5279] Initial Commit
+ 1 file changed, 1 insertion(+)
+ create mode 100644 Demo class.txt
+
+D:\gitdemo>git checkout -b rajini_branch
+Switched to a new branch 'rajini_branch'
+
+D:\gitdemo>git push -u origin rajini_branch
+Enumerating objects: 3, done.
+Counting objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 233 bytes | 33.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+remote:
+remote: Create a pull request for 'rajini_branch' on GitHub by visiting:
+remote:      https://github.com/mirzamanzoor-DevOps/MyGitProject/pull/new/rajini_branch
+remote:
+To https://github.com/mirzamanzoor-DevOps/MyGitProject
+ * [new branch]      rajini_branch -> rajini_branch
+branch 'rajini_branch' set up to track 'origin/rajini_branch'.
+
+D:\gitdemo>
